@@ -1,61 +1,86 @@
 @echo off
+setlocal EnableDelayedExpansion
 REM ============================================================
-REM start.bat - Servidor de desarrollo local para ABDAXModular WebUI
-REM Puerto: 5315
+REM start.bat -- Servidor de desarrollo local para ABDModular WebUI
+REM (ABDModular -- Standalone)
+REM
+REM Uso: start.bat           (abre navegador por defecto en http://localhost:5315)
+REM      start.bat nobrowser (solo levanta Vite en http://localhost:5315)
 REM ============================================================
 
 cd /d "%~dp0"
 
+set "PORT=5315"
+set "URL=http://localhost:%PORT%"
+set "NO_BROWSER=0"
+for %%A in (%*) do (
+    if /I "%%~A"=="nobrowser" set "NO_BROWSER=1"
+)
+
+where node >nul 2>nul
+if %ERRORLEVEL% neq 0 (
+    if exist "%LOCALAPPDATA%\nvm\v24.21.0\node.exe" (
+        set "PATH=%LOCALAPPDATA%\nvm\v24.21.0;%PATH%"
+    ) else if exist "C:\Program Files\nodejs\node.exe" (
+        set "PATH=C:\Program Files\nodejs;%PATH%"
+    )
+)
+
 echo ============================================================
-echo  Verificando y regenerando registro de modulos...
+echo   ABDModular -- Standalone
+echo   Puerto: %PORT%
 echo ============================================================
-node scripts/generate_registry.mjs
-if %ERRORLEVEL% NEQ 0 (
-    echo.
-    echo Error al generar el registro de modulos.
+
+REM 1. Cerrar procesos previos que ocupen el puerto local %PORT%
+echo [1/3] Verificando y liberando puerto %PORT%...
+set "KILLED_ANY=0"
+for /f "tokens=2,5" %%a in ('netstat -aon 2^>nul ^| findstr ":%PORT% "') do (
+    echo %%a | findstr /R ":%PORT%$" >nul 2>&1
+    if !ERRORLEVEL! EQU 0 (
+        if not "%%b"=="0" (
+            echo [INFO] Terminando proceso previo en puerto %PORT% [PID %%b]...
+            taskkill /F /T /PID %%b >nul 2>&1
+            set "KILLED_ANY=1"
+        )
+    )
+)
+
+powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort %PORT% -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | Where-Object { $_ -gt 4 } | ForEach-Object { taskkill /F /T /PID $_ }" >nul 2>&1
+
+if "%KILLED_ANY%"=="1" timeout /t 1 /nobreak >nul
+
+REM 2. Abrir navegador (omitir con 'start.bat nobrowser')
+if "%NO_BROWSER%"=="1" (
+    echo [2/3] Modo nobrowser: omitiendo apertura de navegador.
+) else (
+    echo [2/3] Abriendo navegador en %URL%...
+    start "" "%URL%"
+)
+
+REM 3. Iniciar Vite Dev Server
+echo [3/3] Iniciando Vite Dev Server...
+echo ============================================================
+echo   URL: %URL%
+echo   Directorio WebUI: WebUI\index.html
+echo   Pulsa Ctrl+C para detener el servidor
+echo ============================================================
+
+set "VITE_BIN="
+if exist "node_modules\.bin\vite.cmd" set "VITE_BIN=node_modules\.bin\vite.cmd"
+if not defined VITE_BIN if exist "..\node_modules\.bin\vite.cmd" set "VITE_BIN=..\node_modules\.bin\vite.cmd"
+if not defined VITE_BIN (
+    echo [ERROR] Dependencias workspace no enlazadas todavia en ABDModular.
+    echo         Ejecuta una sola vez desde la raiz del monorepo:
+    echo           cd D:\desarrollos\ABDSynths ^&^& pnpm install
     pause
     exit /b 1
 )
 
-set "VITE_CONFIG="
-if exist "vite.config.mjs" set "VITE_CONFIG=vite.config.mjs"
-if not defined VITE_CONFIG if exist "WebUI\vite.config.ts" set "VITE_CONFIG=WebUI/vite.config.ts"
-if not defined VITE_CONFIG if exist "WebUI\vite.config.js" set "VITE_CONFIG=WebUI/vite.config.js"
-
-if defined VITE_CONFIG if exist "node_modules\.bin\vite.cmd" (
-    echo ============================================================
-    echo  Iniciando Vite Dev Server en Puerto 5315
-    echo  URL de Acceso: http://localhost:5315
-    echo  NOTA: Si el puerto 5315 sigue ocupado por dev_preview_server,
-    echo        cierra esa ventana antes de continuar.
-    echo ============================================================
-    call "node_modules\.bin\vite.cmd" --config %VITE_CONFIG% --port 5315 --open
-    if errorlevel 1 (
-        echo.
-        echo El servidor Vite no pudo iniciarse ^(revisa si otro proceso usa el puerto 5315^).
-        pause
-        exit /b 1
-    )
-    exit /b 0
+call "%VITE_BIN%" --port %PORT% --strictPort
+if %ERRORLEVEL% NEQ 0 (
+    echo.
+    echo [ERROR] El servidor Vite se ha detenido o no se pudo iniciar.
+    pause
+    exit /b 1
 )
-
-if exist "scripts\dev_preview_server.mjs" if exist "WebUI\index.html" (
-    echo ============================================================
-    echo  Iniciando ABDAXModular Preview Server en Puerto 5315
-    echo  URL de Acceso: http://localhost:5315
-    echo ============================================================
-    start "" "http://localhost:5315"
-    node scripts/dev_preview_server.mjs --port 5315
-    if %ERRORLEVEL% NEQ 0 (
-        echo.
-        echo El servidor se ha detenido o no se pudo iniciar.
-        pause
-        exit /b 1
-    )
-    exit /b 0
-)
-
-echo.
-echo Registro regenerado correctamente.
-pause
 exit /b 0
