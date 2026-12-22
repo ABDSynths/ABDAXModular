@@ -82,6 +82,22 @@ abd_add_synth_plugin(
     AU_SUBTYPE_CODE "MODU"
 )
 
+set(MODULAR_ROM_BANK_SIDECAR "${MODULAR_ROOT}/Roland_D50.abdbank")
+if(NOT EXISTS "${MODULAR_ROM_BANK_SIDECAR}")
+    set(MODULAR_ROM_BANK_SIDECAR "${MODULAR_ROOT}/Tests/fixtures/Roland_D50.abdbank")
+endif()
+if(EXISTS "${MODULAR_ROM_BANK_SIDECAR}")
+    foreach(_tgt IN ITEMS ABDAXModular_Standalone ABDAXModular_VST3 ABDAXModular_CLAP)
+        if(TARGET ${_tgt})
+            add_custom_command(TARGET ${_tgt} POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${_tgt}>/FactoryBanks/ABDAXModular"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different "${MODULAR_ROM_BANK_SIDECAR}" "$<TARGET_FILE_DIR:${_tgt}>/FactoryBanks/ABDAXModular/Roland_D50.abdbank"
+                COMMENT "Staging Roland_D50.abdbank sidecar seed next to ${_tgt}"
+            )
+        endif()
+    endforeach()
+endif()
+
 if(WIN32 AND TARGET ABDModular_Standalone AND EXISTS "${MODULAR_ROOT}/Assets/icons/abdmodular.rc")
     target_sources(ABDModular_Standalone PRIVATE "${MODULAR_ROOT}/Assets/icons/abdmodular.rc")
 endif()
