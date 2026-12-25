@@ -106,6 +106,27 @@
         }
       }
     },
+    "fxRack": {
+      "type": "object",
+      "required": ["version", "ownerInstanceId", "chassis"],
+      "properties": {
+        "version": { "type": "integer", "const": 1 },
+        "ownerInstanceId": { "type": "string", "minLength": 1 },
+        "replaceInternalFx": { "type": "boolean" },
+        "chassis": {
+          "type": "object",
+          "required": ["slots"],
+          "additionalProperties": true,
+          "properties": {
+            "topology": { "type": "integer", "minimum": 0, "maximum": 4 },
+            "slotCount": { "type": "integer", "const": 8 },
+            "limiterEnabled": { "type": "boolean" },
+            "limiterCeilingDb": { "type": "number", "minimum": -12, "maximum": 0 },
+            "slots": { "type": "array", "minItems": 8, "maxItems": 8, "items": { "type": "object" } }
+          }
+        }
+      }
+    },
     "surfaces": {
       "type": "object",
       "additionalProperties": true

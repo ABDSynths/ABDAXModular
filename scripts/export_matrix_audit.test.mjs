@@ -21,11 +21,11 @@ const index = JSON.parse(fs.readFileSync(DEFAULT_PATHS.indexFile, 'utf8'));
 const resolve = makeIndexResolver(index);
 const row = (id) => matrix.rows.find((entry) => entry.moduleId === id);
 
-test('la matriz cubre los 234 manifiestos y sus tres perfiles', () => {
-  assert.equal(matrix.total, 234);
-  assert.equal(matrix.rows.length, 234);
+test('la matriz cubre los 235 manifiestos y sus tres perfiles', () => {
+  assert.equal(matrix.total, 235);
+  assert.equal(matrix.rows.length, 235);
   assert.deepEqual([...matrix.rows.map((entry) => entry.moduleId)].sort(), [...catalog.keys()].sort());
-  assert.deepEqual(matrix.profiles, { desktop_only: 113, portable: 115, visual_thru: 6 });
+  assert.deepEqual(matrix.profiles, { desktop_only: 114, portable: 115, visual_thru: 6 });
 });
 
 test('ningun modulo lanza excepcion al resolver y emitir', () => {
@@ -34,9 +34,9 @@ test('ningun modulo lanza excepcion al resolver y emitir', () => {
   assert.equal(matrix.rows.every((entry) => entry.axpObjects > 0), true, 'todo patch debe emitir al menos midi_cv/audio_out');
 });
 
-test('los 113 desktop_only avisan de forma explicita y no emiten su objeto', () => {
+test('los 114 desktop_only avisan de forma explicita y no emiten su objeto', () => {
   const desktop = matrix.rows.filter((entry) => entry.profile === 'desktop_only');
-  assert.equal(desktop.length, 113);
+  assert.equal(desktop.length, 114);
   for (const entry of desktop) {
     assert.equal(entry.desktopAviso, true, `${entry.moduleId}: sin aviso`);
     assert.equal(entry.axpObject, null, `${entry.moduleId}: no debe emitir objeto .axp`);

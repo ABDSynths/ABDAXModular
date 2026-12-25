@@ -1,14 +1,20 @@
 import { defineConfig } from 'vite';
+import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+let buildId = 'dev';
+try {
+  buildId = execSync('git rev-parse --short HEAD', { cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || 'dev';
+} catch { /* fallback to dev */ }
+const buildDate = new Date().toISOString().slice(0, 10);
 const webUiRoot = path.resolve(__dirname, 'WebUI');
 const specsRoot = path.resolve(__dirname, 'specs');
 const wasmSrcRoot = path.resolve(webUiRoot, 'src', 'wasm');
 const sharedRoot = path.resolve(__dirname, '..', 'ABDShared');
-const sharedAssetsDir = path.resolve(sharedRoot, 'Assets', 'assets');
+const sharedAssetsDir = path.resolve(sharedRoot, 'Assets');
 
 const mimeFor = (filePath) => {
   if (filePath.endsWith('.wasm')) return 'application/wasm';
@@ -45,6 +51,10 @@ const copyFiltered = (srcDir, dstDir, filterFn) => {
 export default defineConfig({
   root: webUiRoot,
   base: './',
+  define: {
+    __ABDM_BUILD_ID__: JSON.stringify(buildId),
+    __ABDM_BUILD_DATE__: JSON.stringify(buildDate),
+  },
   plugins: [
     {
       name: 'abdaxmodular-assets',
@@ -118,6 +128,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(webUiRoot, 'src'),
+      '@abdsynths/bank-manager-workspace': path.resolve(__dirname, '..', 'ABDBankManager', 'packages', 'workspace', 'src', 'index.js'),
     },
   },
 });

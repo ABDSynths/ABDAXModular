@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   MODULE_PRESET_FORMAT, MODULE_PRESET_VERSION, duplicateModule, duplicateModuleWithInputCables,
   initModule, loadModulePreset, moduleRandomizers, randomizeModule, saveModulePreset,
-  toggleModuleBypass, toggleModulesBypass, validateModulePreset,
+  toggleFxRackBypassModule, toggleModuleBypass, toggleModulesBypass, validateModulePreset,
 } from '../WebUI/src/preview/moduleEditActions.mjs';
 
 const VCO = {
@@ -78,6 +78,14 @@ test('duplicateModule clona parametros, hp y un instanceId libre', () => {
   assert.equal(duplicateModule('nope', mods, specs), null);
 });
 
+test('duplicateModule no clona fx_rack_io: un solo dueno por patch', () => {
+  const mods = [{ instanceId: 'fx1', moduleId: 'fx_rack_io', params: {} }];
+  const withFx = new Map([...specs, ['fx_rack_io', { id: 'fx_rack_io', metadata: { rack: { hp: 8 } }, params: {} }]]);
+  assert.equal(duplicateModule('fx1', mods, withFx), null);
+  assert.deepEqual(mods.map((m) => m.instanceId), ['fx1']);
+  assert.equal(duplicateModuleWithInputCables('fx1', mods, withFx, []), null);
+});
+
 test('duplicateModuleWithInputCables replica solo los cables de entrada al clon', () => {
   const mods = moduleList();
   const cables = [
@@ -93,6 +101,22 @@ test('duplicateModuleWithInputCables replica solo los cables de entrada al clon'
     { from: { instance: 'lfo_1', port: 'out' }, to: { instance: 'vcf_2', port: 'cv' }, color: null },
   ]);
   assert.equal(duplicateModuleWithInputCables('nope', mods, specs, cables), null);
+});
+
+test('toggleFxRackBypassModule alterna solo el parametro bypass del dueno fx_rack_io', () => {
+  const mods = [
+    { instanceId: 'vco_1', moduleId: 'vco', params: { bypass: 0 } },
+    { instanceId: 'fx1', moduleId: 'fx_rack_io', params: { mode: 0 } },
+  ];
+  const on = toggleFxRackBypassModule(mods);
+  assert.equal(on.owner.instanceId, 'fx1');
+  assert.equal(on.bypass, 1);
+  assert.deepEqual(mods[1].params, { mode: 0, bypass: 1 }, 'solo usa el parametro bypass ya existente');
+  assert.equal(mods[0].params.bypass, 0, 'el resto de modulos no cambia');
+  const off = toggleFxRackBypassModule(mods);
+  assert.equal(off.bypass, 0);
+  assert.deepEqual(mods[1].params, { mode: 0, bypass: 0 });
+  assert.equal(toggleFxRackBypassModule([{ instanceId: 'vco_1', moduleId: 'vco', params: {} }]), null);
 });
 
 test('validateModulePreset acepta el formato v1 y rechaza el resto', () => {

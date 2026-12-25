@@ -145,3 +145,50 @@ export function createShortcutsModal() {
     destroy: () => { unsubLocale(); shell.destroy?.(); },
   };
 }
+
+export function openFxRackRemoveConfirmModal({ onConfirm, onCancel } = {}) {
+  let settled = false;
+  const shell = createModalDialog({
+    id: 'abdm-fxrack-remove-dialog',
+    badge: t('fxRack.badge'),
+    title: t('fxRack.removeTitle'),
+    size: 'sm',
+    mode: 'modal',
+    closedby: 'any',
+    closeLabel: t('common.close'),
+    onClose: () => {
+      if (settled) return;
+      settled = true;
+      shell.destroy?.();
+      onCancel?.();
+    },
+  });
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'display:flex;flex-direction:column;gap:12px;font-size:12px;';
+  const text = document.createElement('div');
+  text.textContent = t('fxRack.removeMessage');
+  const actions = document.createElement('div');
+  actions.style.cssText = 'display:flex;justify-content:flex-end;gap:8px;';
+  const cancelBtn = document.createElement('button');
+  cancelBtn.type = 'button';
+  cancelBtn.className = 'btn btn-xs btn-outline';
+  cancelBtn.textContent = t('common.cancel');
+  const okBtn = document.createElement('button');
+  okBtn.type = 'button';
+  okBtn.className = 'btn btn-xs btn-outline';
+  okBtn.textContent = t('fxRack.removeConfirm');
+  const finish = (ok) => {
+    if (settled) return;
+    settled = true;
+    shell.close();
+    shell.destroy?.();
+    (ok ? onConfirm : onCancel)?.();
+  };
+  cancelBtn.addEventListener('click', () => finish(false));
+  okBtn.addEventListener('click', () => finish(true));
+  actions.append(cancelBtn, okBtn);
+  wrap.append(text, actions);
+  shell.setContent(wrap);
+  shell.open();
+  okBtn.focus?.();
+}

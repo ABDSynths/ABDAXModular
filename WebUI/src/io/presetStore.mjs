@@ -16,6 +16,8 @@ export const PRESET_KINDS = {
   module: { subdir: 'Modules', suffix: '.modulepreset.json', format: 'abdm-module-preset' },
   patch: { subdir: 'Patches', suffix: '.patchpreset.json', format: 'abdm-patch-preset', version: 1 },
   selection: { subdir: 'Selections', suffix: '.selectionpreset.json', format: 'abdm-selection', version: 1 },
+  fxrack: { subdir: 'FxRacks', suffix: '.fxrackpreset.json', format: 'abdm-fxrack-preset', version: 1 },
+  fxbay: { subdir: 'FxBays', suffix: '.fxbaypreset.json', format: 'abdm-fxrack-preset', version: 1 },
 };
 
 export const sanitizePresetName = (name) => {

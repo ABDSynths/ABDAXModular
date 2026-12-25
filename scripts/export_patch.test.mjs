@@ -149,7 +149,7 @@ test('el .pd emite canvas, objetos y conexiones coherentes', () => {
 
 test('los ficheros cumplen <200 lineas, LF, sin BOM y sin emojis', () => {
   const files = [
-    '../ABDShared/Styles/rack-kit/styles/module-chassis.css',
+    '../ABDShared/Assets/styles/rack-kit/styles/module-chassis.css',
     'specs/fixtures/classic_mono_bass.abdmod',
     'scripts/export/resolveExportGraph.mjs',
     'scripts/export/emitAxp.mjs',

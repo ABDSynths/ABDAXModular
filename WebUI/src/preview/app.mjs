@@ -13,8 +13,8 @@ import { createAbdmSettingsModal } from '../ui/abdmSettingsModal.mjs';
 import { applyMacroUpdatesToDom, buildModuleMacroMap, createMacroMenuHandler } from '../ui/macroContextMenu.mjs';
 import { mountRackKnobTooltip } from '../ui/rackKnobTooltip.mjs';
 import { mountRackZoom } from './rackZoom.mjs'; import { mountRackMinimap } from './rackMinimap.mjs'; import { mountSignalProbeTooltip } from './signalProbeTooltip.mjs'; import { mountAxoLoadIndicator } from './axolotiLoadUi.mjs'; import { mountCpuMeter } from './cpuMeterUi.mjs';
-import { createNoticeLogModal, createPatchNotesModal, createShortcutsModal } from '../ui/abdmInfoModals.mjs';
-import { mountAbdmKeyboardDock } from '../ui/keyboardDock.mjs';
+import { createNoticeLogModal, createPatchNotesModal, createShortcutsModal, openFxRackRemoveConfirmModal } from '../ui/abdmInfoModals.mjs';
+import { mountAbdmKeyboardDock } from '../ui/keyboardDock.mjs'; import { mountFxRackDock } from './fxRackDock.mjs';
 import { onLocaleChange, t } from '../i18n/abdmI18n.mjs';
 import { parseAndValidateAbdmod, serializeAbdmod, stringifyAbdmod } from '../io/patchSerializer.mjs'; import { validateSnapshotCables } from '../io/cableValidate.mjs';
 import { MODULE_IDS, DEMO_EXTRAS, el, fetchJson, cloneState, normalizeModules, downloadTextFile, installInteractionGuards, createModuleItemHandlers, openAddModuleModal, createLazyAuditController } from './rackState.mjs';
@@ -40,14 +40,14 @@ export const init = async () => { traceInit('started');
   const specsById = new Map(specs.map((s) => [s.id, s]));
   const activeJacks = new Set();
   const portTypes = new Map();
-  let patchMeta = { ...initFixture.metadata };
+  let patchMeta = { ...initFixture.metadata }; let fxRack = initFixture.fxRack ? JSON.parse(JSON.stringify(initFixture.fxRack)) : null;
   let cabinetSkin = initFixture.engine?.rackSkin || 'moog';
   let showNormalled = true;
   let suppressAudioSync = false;
   let diag440 = false;
 
   const macroMap = {};
-  const allModules = normalizeModules([...initFixture.rack.modules, ...DEMO_EXTRAS], specsById);
+  const allModules = normalizeModules([...initFixture.rack.modules, ...DEMO_EXTRAS], specsById); const rackState = () => ({ modules: allModules, cables: cableManager.cablesArray, specsById, macroMap, fxRack, patchMeta });
   const registerPorts = (inst) => { for (const p of specsById.get(inst.moduleId)?.ports ?? []) portTypes.set(`${inst.instanceId}.${p.id}`, p.type); };
   allModules.forEach(registerPorts);
 
@@ -59,29 +59,29 @@ export const init = async () => { traceInit('started');
   const history = new HistoryManager({ maxSteps: 64, coalesceMs: 350 });
   const cableManager = new PatchCableManager({ svg, rackWrap: mountEl, onStateChange: () => { syncUi(); if (!suppressAudioSync) audioCtrl.syncRack(); } }); cableManager.interaction = new ModifierCableInteraction({ manager: cableManager, rackWrap: mountEl, svg });
   const setStatusSubtitle = () => navbar.setSubtitle(`${patchMeta.name} (${t('rack.modulesCount', { n: allModules.length })})`);
-  const openModal = (insertAt = null) => openAddModuleModal({ specsById, renderModulePaletteModal, allModules, registerPorts, cableManager, portTypes, history, buildRows, measureAvail, audioCtrl, insertAt });
 
-  const getPolyVoices = () => Math.min(window.__abdmMaxVoices ?? 16, Math.max(1, Math.min(16, Math.round(allModules.find((m) => m.moduleId === 'midi_cv')?.params?.voices ?? 1)))); const buildCurrentPatch = () => serializeAbdmod({ metadata: { ...patchMeta, modifiedAt: new Date().toISOString() }, engine: { polyphonyVoices: getPolyVoices(), rackSkin: cabinetSkin }, modules: allModules, cables: cableManager.cablesArray, macros: macroMap, surfaces: Object.fromEntries(Object.entries(window.__abdmSurfaces || {}).map(([k, v]) => [k, v?.exportState?.()]).filter(([, s]) => s)) });
+  const getPolyVoices = () => Math.min(window.__abdmMaxVoices ?? 16, Math.max(1, Math.min(16, Math.round(allModules.find((m) => m.moduleId === 'midi_cv')?.params?.voices ?? 1)))); const buildCurrentPatch = (opts = {}) => serializeAbdmod({ metadata: { ...patchMeta, modifiedAt: new Date().toISOString() }, engine: { polyphonyVoices: getPolyVoices(), rackSkin: cabinetSkin }, modules: allModules, cables: cableManager.cablesArray, macros: macroMap, surfaces: Object.fromEntries(Object.entries(window.__abdmSurfaces || {}).map(([k, v]) => [k, v?.exportState?.()]).filter(([, s]) => s)), fxRack, warnings: opts.warnings });
 
   const notices = createNoticeService();
   // Canal unico: lo que se ve en la pill se registra en el log de sesion, sin crear un toast aparte.
   const notify = (message, severity = 'info') => { notices.record(message, severity); navbar.setSubtitle(message); };
-  const loadPatchData = createPatchLoader({ parse: parseAndValidateAbdmod, specsById, applySnapshot: applySnapshotState, history, snapshot: () => cloneState(allModules, cableManager.cablesArray, macroMap, patchMeta), notices,
+  const openModal = (insertAt = null) => openAddModuleModal({ specsById, renderModulePaletteModal, allModules, registerPorts, cableManager, portTypes, history, buildRows, measureAvail, audioCtrl, insertAt, getFxRack: () => fxRack, onNotice: notify });
+  const loadPatchData = createPatchLoader({ parse: parseAndValidateAbdmod, specsById, applySnapshot: applySnapshotState, history, snapshot: () => cloneState(allModules, cableManager.cablesArray, macroMap, patchMeta, fxRack), notices,
     onLoaded: (patch) => { patchMeta = { ...patch.metadata }; cabinetSkin = patch.engine?.rackSkin || cabinetSkin; setStatusSubtitle(); } });
 
   const exportFormat = createExportFormat({ buildCurrentPatch, specsById, notices, notify }); const moduleEditsRef = { current: null };
 
-  let settingsModal = null; let notesModal = null;
+  let settingsModal = null; let notesModal = null; let fxRackDock = null;
   const shortcutsModal = createShortcutsModal(); const noticeLogModal = createNoticeLogModal({ getLog: () => notices.getLog(), onClear: () => notices.clearLog() });
   const navbar = mountAbdmNavbar($('abdm-navbar-host'), {
-    onInitPatch: () => loadPatchData(initFixture),
+    getRackState: rackState, onInitPatch: () => loadPatchData(initFixture),
     onLoadExample: (slug) => fetchJson(`/specs/fixtures/${slug}.abdmod`).then(loadPatchData).catch((e) => notify(e.message, 'error')),
     onOpenPatch: () => fileInput.click(),
     onSavePatch: () => {
-      const p = buildCurrentPatch();
+      const saveWarnings = []; const p = buildCurrentPatch({ warnings: saveWarnings });
       const slug = (p.metadata.name || 'patch').toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'patch';
       downloadTextFile(`${slug}.abdmod`, stringifyAbdmod(p), 'application/json');
-      notify(t('rack.savedFile', { file: `${slug}.abdmod` }), 'success');
+      if (saveWarnings.length) notices.push({ severity: 'warning', message: t('rack.savedWithWarnings', { file: `${slug}.abdmod`, n: saveWarnings.length }), details: saveWarnings }); else notify(t('rack.savedFile', { file: `${slug}.abdmod` }), 'success');
     },
     onExportAxp: () => exportFormat('axp'),
     onExportPd: () => exportFormat('pd'),
@@ -118,11 +118,11 @@ export const init = async () => { traceInit('started');
 
   const liveRecording = createLiveRecording({ getBridge: () => audioCtrl.bridge, getDefaultName: () => patchMeta.name, getLocale: () => navbar.getLocale?.() || 'es', onStateChange: (next) => navbar.updateState(next), onError: (err) => notify(t('status.recordFailed', { reason: err?.message ?? String(err) }), 'error') });
   const axoLoad = mountAxoLoadIndicator(() => ({ patch: buildCurrentPatch(), catalog: specsById, axpProfile: window.__abdmAxpProfile || 'stock' }));
-  const audioCtrl = createAudioController({ toggleBtn: $('audio-toggle-btn'), panicBtn: $('panic-btn'), statusEl: $('audio-status'), mountEl, getRackState: () => ({ modules: allModules, cables: cableManager.cablesArray, specsById, macroMap }), onNotice: (msg, sev) => notify(msg, sev), onStateChange: (audioState, nativeMode) => navbar.updateState({ audioRunning: audioState === 'running', nativeMode }) });
+  const audioCtrl = createAudioController({ toggleBtn: $('audio-toggle-btn'), panicBtn: $('panic-btn'), statusEl: $('audio-status'), mountEl, getRackState: rackState, onNotice: (msg, sev) => notify(msg, sev), onStateChange: (audioState, nativeMode) => navbar.updateState({ audioRunning: audioState === 'running', nativeMode }) });
   const cpuMeter = mountCpuMeter({ mountEl, getKeyRegistry: () => audioCtrl.keyRegistry, getBridge: () => audioCtrl, onToggleChange: (on) => navbar.updateState({ cpuMeterEnabled: on }) }); audioCtrl.onTelemetry((tel) => cpuMeter.update(tel));
   const knobTooltip = mountRackKnobTooltip({ mountEl, getModules: () => allModules, getSpecsById: () => specsById, getMacroMap: () => macroMap }); mountSignalProbeTooltip({ mountEl, audioCtrl }); mountEl.__abdmRackZoom = mountRackZoom({ mountEl, onChange: () => syncUi() }); mountEl.__abdmRackMinimap = mountRackMinimap({ mountEl, stageEl, zoomCtl: mountEl.__abdmRackZoom });
   audioCtrl.onMacroValues((updates) => applyMacroUpdatesToDom({ mountEl, allModules, updates }));
-  const onOpenMacroMenu = createMacroMenuHandler({ macroMap, toNorm, audioCtrl, history, allModules, cableManager, cloneState, buildRows, measureAvail, setNotice: (m) => notify(m), onBeforeOpen: () => knobTooltip.hide() });
+  const onOpenMacroMenu = createMacroMenuHandler({ macroMap, toNorm, audioCtrl, history, allModules, cableManager, cloneState, buildRows, measureAvail, setNotice: (m) => notify(m), onBeforeOpen: () => knobTooltip.hide(), getFxRack: () => fxRack });
 
   const applyWorkingDir = () => loadWorkingDirModules({ workingDirectory: audioCtrl.bridge?.loadLocalSettingsFallback?.().workingDirectory ?? '', specsById, onUpdated: () => buildRows(measureAvail()), bridge: audioCtrl.bridge, onNotice: (entry) => (entry.severity === 'info' ? notify(entry.message) : notices.push(entry)) });
   settingsModal = createAbdmSettingsModal({ bridge: audioCtrl.bridge, getSampleRate: audioCtrl.getSampleRate, getScheme: navbar.getScheme, onSchemeChange: (s) => navbar.setScheme(s), onNotice: (msg, sev) => notify(msg, sev), onCommitted: applyWorkingDir });
@@ -130,7 +130,7 @@ export const init = async () => { traceInit('started');
   const auditCtrl = createLazyAuditController({ isNative: audioCtrl.isNative, buildCurrentPatch, specsById, loadPatchData, onSpecApplied: () => buildRows(measureAvail()), onNotice: (msg, sev) => notify(msg, sev), loadingText: () => t('auditDrawer.loading') });
   notesModal = createPatchNotesModal({ getMeta: () => patchMeta, onNotice: (msg, sev) => notify(msg, sev), onApply: (next) => {
     patchMeta = { ...patchMeta, ...next };
-    history.push(cloneState(allModules, cableManager.cablesArray, macroMap, patchMeta), 'notas patch', { nowMs: Date.now() });
+    history.push(cloneState(allModules, cableManager.cablesArray, macroMap, patchMeta, fxRack), 'notas patch', { nowMs: Date.now() });
     setStatusSubtitle(); auditCtrl.refreshIfOpen();
   } });
   installInteractionGuards({ onOpenSettings: () => settingsModal?.toggle(), onPatchNotes: () => notesModal?.toggle(), onToggleAudit: () => auditCtrl.toggle(), onDuplicateModule: () => { if (moduleEditsRef.current?.getSelectionIds?.().length) return moduleEditsRef.current.onDuplicateSelection(); const id = moduleEditsRef.current?.getLastModuleId(); if (id) moduleEditsRef.current.onDuplicateModule(id); }, onDuplicateModuleWithCables: () => { const id = moduleEditsRef.current?.getLastModuleId(); if (id) moduleEditsRef.current.onDuplicateModuleWithCables(id); }, onToggleBypass: () => moduleEditsRef.current?.onToggleBypass(moduleEditsRef.current?.getLastModuleId()), onToggleCpuMeter: () => cpuMeter.toggle() });
@@ -148,7 +148,7 @@ export const init = async () => { traceInit('started');
     requestAnimationFrame(() => { cableManager.render(svg, mountEl); mountEl.__abdmRackSelection?.refresh?.(); mountEl.__abdmRackMinimap?.refresh?.(); });
     axoLoad.refresh();
     navbar.updateState({ ...history.getStatus(), cabinetSkin, showNormalled, cablesHidden: cableManager.cablesHidden, signalPulse: cableManager.signalPulse, cableTension: cableManager.cableTension, hiddenSignals: cableManager.hiddenTypes, diag440, isNative: audioCtrl.isNative(), zoom: mountEl.__abdmRackZoom?.label?.() ?? '100%', minimapOpen: mountEl.__abdmRackMinimap?.isOpen?.() ?? false });
-    auditCtrl.refreshIfOpen();
+    auditCtrl.refreshIfOpen(); fxRackDock?.sync();
   }
 
   function buildRows(availPx) {
@@ -159,8 +159,8 @@ export const init = async () => { traceInit('started');
       row.append(el('div', 'rack-rail-top', { 'aria-hidden': 'true' }), el('div', 'rack-power-bus', { 'aria-hidden': 'true' }));
       for (const inst of rd.instances) {
         const spec = specsById.get(inst.moduleId); if (!spec) continue;
-        const handlers = createModuleItemHandlers({ inst, spec, macroMap, toNorm, allModules, cableManager, portTypes, history, audioCtrl, buildRows, measureAvail, syncUi, setSuppressSync: (v) => { suppressAudioSync = v; }, onOpenMacroMenu, onKnobLiveUpdate: knobTooltip.updateLive });
-        row.append(renderModuleChassis({ spec, instance: { ...inst, activeJacks, skin: inst.skin !== 'inherit' ? inst.skin : undefined }, macroByParam: buildModuleMacroMap(macroMap, inst.instanceId), ...handlers }));
+        const handlers = createModuleItemHandlers({ inst, spec, macroMap, toNorm, allModules, cableManager, portTypes, history, audioCtrl, buildRows, measureAvail, syncUi, setSuppressSync: (v) => { suppressAudioSync = v; }, getFxRack: () => fxRack, onRemoveModule: (id) => moduleEditsRef.current?.onRemoveModule?.(id), onOpenMacroMenu, onKnobLiveUpdate: knobTooltip.updateLive });
+        row.append(renderModuleChassis({ spec, instance: { ...inst, activeJacks, skin: inst.skin !== 'inherit' ? inst.skin : undefined }, macroByParam: buildModuleMacroMap(macroMap, inst.instanceId), ...handlers, ...(inst.moduleId === 'fx_rack_io' ? { onToggleFxRack: () => fxRackDock?.toggle(), onToggleFxRackBypass: () => moduleEditsRef.current?.onToggleFxRackBypass?.(), fxRackLimiter: fxRack?.chassis ?? null, onToggleFxRackLimiter: () => moduleEditsRef.current?.onToggleFxRackLimiter?.(), onFxRackLimiterCeiling: (db) => moduleEditsRef.current?.onFxRackLimiterCeiling?.(db) } : {}) }));
       }
       row.append(el('div', 'rack-rail-bottom', { 'aria-hidden': 'true' })); rowsWrap.append(row);
     }
@@ -172,7 +172,7 @@ export const init = async () => { traceInit('started');
     const restored = validateSnapshotCables(state.cables ?? [], state.rack.modules, specsById); if (restored.dropped.length) notify(t('notice.snapshotCablesDropped', { n: restored.dropped.length, reason: restored.dropped[0].reason }), 'warning');
     suppressAudioSync = true;
     allModules.length = 0; allModules.push(...normalizeModules(state.rack.modules, specsById)); allModules.forEach(registerPorts);
-    Object.keys(macroMap).forEach((k) => delete macroMap[k]); Object.assign(macroMap, state.macros ?? {});
+    Object.keys(macroMap).forEach((k) => delete macroMap[k]); Object.assign(macroMap, state.macros ?? {}); fxRack = state.fxRack ? JSON.parse(JSON.stringify(state.fxRack)) : null;
     if (state.metadata) patchMeta = { ...patchMeta, ...state.metadata };
     cableManager.loadInitialState(restored.cables, portTypes);
     suppressAudioSync = false;
@@ -183,14 +183,14 @@ export const init = async () => { traceInit('started');
   mountEl.__abdmModules = allModules; mountEl.__abdmLoadPatch = loadPatchData; mountEl.__abdmSpecsById = specsById; mountEl.__abdmAudioCtrl = audioCtrl; mountEl.__abdmGetSelection = () => moduleEditsRef.current?.getSelectionIds?.() ?? [];
   mountEl.append(cabinet, svg);
   cableManager.attach();
-  const pushSnap = (label) => history.push(cloneState(allModules, cableManager.cablesArray, macroMap, patchMeta), label, { nowMs: Date.now() }); mountEl.__abdmPushHistory = pushSnap;
-  moduleEditsRef.current = createModuleEditWiring({ mountEl, allModules, specsById, registerPorts, portTypes, cableManager, notify, loadPatchData, buildCurrentPatch, getBridge: () => audioCtrl.bridge, getWorkingDirectory: () => audioCtrl.bridge?.loadLocalSettingsFallback?.().workingDirectory ?? '', getPatchName: () => patchMeta.name, onSelectionChange: (sel) => navbar.updateState({ selectionCount: sel.modules.length }), onSetModuleSample: (id, s) => audioCtrl.setModuleSample(id, s), commit: (label, mutate) => { const res = mutate(); if (!res) return null; pushSnap(label); buildRows(measureAvail()); audioCtrl.syncRack(); return res; }, onInsertAt: openModal });
+  const pushSnap = (label) => history.push(cloneState(allModules, cableManager.cablesArray, macroMap, patchMeta, fxRack), label, { nowMs: Date.now() }); const commitFxRack = (label, next, opts = {}) => { if (!next) return null; fxRack = next; history.push(cloneState(allModules, cableManager.cablesArray, macroMap, patchMeta, fxRack), label, { ...(opts.coalesceKey ? { coalesceKey: opts.coalesceKey } : {}), nowMs: Date.now() }); fxRackDock?.sync(); audioCtrl.syncRack(); return next; }; mountEl.__abdmPushHistory = pushSnap;
+  moduleEditsRef.current = createModuleEditWiring({ mountEl, allModules, specsById, registerPorts, portTypes, cableManager, notify, loadPatchData, buildCurrentPatch, getBridge: () => audioCtrl.bridge, getWorkingDirectory: () => audioCtrl.bridge?.loadLocalSettingsFallback?.().workingDirectory ?? '', getPatchName: () => patchMeta.name, onSelectionChange: (sel) => navbar.updateState({ selectionCount: sel.modules.length }), onSetModuleSample: (id, s) => audioCtrl.setModuleSample(id, s), commit: (label, mutate) => { const res = mutate(); if (!res) return null; pushSnap(label); buildRows(measureAvail()); audioCtrl.syncRack(); return res; }, onInsertAt: openModal, macroMap, audioCtrl, getFxRack: () => fxRack, setFxRack: (next) => { fxRack = next; }, commitFxRack, confirmFxRackRemoval: () => new Promise((resolve) => openFxRackRemoveConfirmModal({ onConfirm: () => resolve(true), onCancel: () => resolve(false) })) });
   attachHeaderReorderDrag({ rowsWrap, ...deferredModuleEditHandlers(moduleEditsRef), onToggleLock: (id) => { const m = allModules.find((x) => x.instanceId === id); if (!m) return false; m.locked = !m.locked; const cEl = rowsWrap.querySelector(`[data-instance-id="${id}"]`); const rEl = cEl?.closest('.rack-row-3u'); const rIdx = rEl ? [...rowsWrap.querySelectorAll('.rack-row-3u')].indexOf(rEl) : 0; const cIdx = rEl && cEl ? [...rEl.querySelectorAll('.module-chassis')].indexOf(cEl) : 0; if (m.locked) { m.lockedRow = Math.max(0, rIdx); m.lockedCol = Math.max(0, cIdx); } else { delete m.lockedRow; delete m.lockedCol; } pushSnap(`lock ${id}`); buildRows(measureAvail()); return m.locked; }, onTogglePin: (id) => { const m = allModules.find((x) => x.instanceId === id); if (!m) return false; const rEl = rowsWrap.querySelector(`[data-instance-id="${id}"]`)?.closest('.rack-row-3u'); const rIdx = rEl ? [...rowsWrap.querySelectorAll('.rack-row-3u')].indexOf(rEl) : 0; if (m.targetRow == null) m.targetRow = rIdx + 1; else delete m.targetRow; pushSnap(`pin ${id}`); buildRows(measureAvail()); return m.targetRow != null; }, onReorder: (fromId, toId, after, dropRowIdx) => { const next = reorderModules(allModules, fromId, toId, after), fm = allModules.find((x) => x.instanceId === fromId); if ((!fm || dropRowIdx < 0 || fm.targetRow === dropRowIdx) && next.every((m, i) => m === allModules[i])) return; if (fm && dropRowIdx >= 0) fm.targetRow = dropRowIdx; allModules.length = 0; allModules.push(...next); pushSnap(`mover ${fromId}`); buildRows(measureAvail()); } });
   suppressAudioSync = true; cableManager.loadInitialState(initFixture.cables, portTypes); suppressAudioSync = false;
-  history.init(cloneState(allModules, cableManager.cablesArray, macroMap, patchMeta));
-  const pipeline = createFileDropPipeline({ loadPatch: loadPatchData, getRackState: () => ({ modules: allModules, cables: cableManager.cablesArray, specsById, macroMap }), specsById, onNotice: (msg, sev) => notify(msg, sev), onSummary: (msg) => notices.push({ severity: 'info', message: msg }), onLoadError: (file, errors) => { recordLoadErrors(file, errors); notices.reportLoadFailure(file, errors, { onView: () => { if (!requestShowLoadErrors()) auditCtrl.toggle(); } }); }, onLoaded: (file, mode) => notices.push({ severity: 'success', message: t(mode === 'append' ? 'rack.appendDone' : 'notice.loadDone', { file }), actions: [{ id: 'undo', label: t('menu.edit.undo'), run: () => applySnapshotState(history.undo()?.state) }] }) });
+  history.init(cloneState(allModules, cableManager.cablesArray, macroMap, patchMeta, fxRack));
+  const pipeline = createFileDropPipeline({ loadPatch: loadPatchData, getRackState: rackState, specsById, onNotice: (msg, sev) => notify(msg, sev), onSummary: (msg) => notices.push({ severity: 'info', message: msg }), onLoadError: (file, errors) => { recordLoadErrors(file, errors); notices.reportLoadFailure(file, errors, { onView: () => { if (!requestShowLoadErrors()) auditCtrl.toggle(); } }); }, onLoaded: (file, mode) => notices.push({ severity: 'success', message: t(mode === 'append' ? 'rack.appendDone' : 'notice.loadDone', { file }), actions: [{ id: 'undo', label: t('menu.edit.undo'), run: () => applySnapshotState(history.undo()?.state) }] }) });
   pipeline.bindDropTarget(mountEl); pipeline.bindStage(stageEl); pipeline.bindInput(fileInput);
-  mountAbdmKeyboardDock({ audioCtrl, onNotice: (msg, sev) => notify(msg, sev) });
+  mountAbdmKeyboardDock({ audioCtrl, onNotice: (msg, sev) => notify(msg, sev) }); fxRackDock = mountFxRackDock({ getModules: () => allModules, getFxRack: () => fxRack, onChange: commitFxRack, onToggleBypass: () => moduleEditsRef.current?.onToggleFxRackBypass?.(), onSaveRackPreset: () => moduleEditsRef.current?.onSaveFxRackPreset?.(), onLoadRackPreset: () => moduleEditsRef.current?.onLoadFxRackPreset?.(), onCopyRack: () => moduleEditsRef.current?.onCopyFxRack?.(), onPasteRack: () => moduleEditsRef.current?.onPasteFxRack?.(), onSaveBayPreset: (i) => moduleEditsRef.current?.onSaveFxBayPreset?.(i), onLoadBayPreset: (i) => moduleEditsRef.current?.onLoadFxBayPreset?.(i), onCopyBay: (i) => moduleEditsRef.current?.onCopyFxBay?.(i), onPasteBay: (i) => moduleEditsRef.current?.onPasteFxBay?.(i) });
   // Reflow con debounce por timer: rAF se suspende con la ventana oculta y el rack se quedaba con el ancho viejo.
   let resizeTimer = 0; const onResize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => buildRows(measureAvail()), 60); };
   window.addEventListener('resize', onResize); new ResizeObserver(onResize).observe(stageEl); document.addEventListener('visibilitychange', () => { if (!document.hidden) onResize(); }); buildRows(measureAvail()); setStatusSubtitle(); document.body.classList.add('is-ready');

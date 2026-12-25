@@ -5,6 +5,7 @@
 import { MODULE_LABELS, MODULE_NAMES } from './modulesEn.mjs';
 import { MENU_LABELS } from './menusEn.mjs';
 import { NOTICE_LABELS } from './noticesEn.mjs';
+import { CTX_LABELS } from './ctxEn.mjs';
 
 export const en = {
   toolbar: {
@@ -16,7 +17,7 @@ export const en = {
   },
   rack: {
     statusPrefix: 'loading specs and reference patch...', row3U: '3U row', reflow: 'responsive 3U reflow',
-    modulesCount: '{n} modules', savedFile: 'Saved {file}', exportedFile: 'Exported {file}', patchError: 'Error: {reason}',
+    modulesCount: '{n} modules', savedFile: 'Saved {file}', savedWithWarnings: 'Saved {file} with {n} warning(s)', openWithWarnings: 'Loaded with {n} warning(s)', exportedFile: 'Exported {file}', patchError: 'Error: {reason}',
     dropAppendHint: 'Drop to append to rack', appendDone: 'Appended to rack: {file}',
     exportedWithWarnings: 'Exported {file} with {n} warning(s)', exportBlocked: '.axp export cancelled: no module in the patch is Axoloti compatible',
     exportOmittedModule: 'No Axoloti equivalent, omitted: {instance} ({module})',
@@ -85,7 +86,7 @@ export const en = {
     presetDirsHint: 'Created under ABDSynths/ABDModular/Presets/ (Modules and Selections). Without a native host they are downloaded as files.',
   },
   presetPicker: {
-    badge: 'PRESETS', titleModule: 'Module presets', titlePatch: 'Patch presets', titleSelection: 'Selections (sub-patches)',
+    badge: 'PRESETS', titleModule: 'Module presets', titlePatch: 'Patch presets', titleSelection: 'Selections (sub-patches)', titleFxRack: 'FX rack presets', titleFxBay: 'FX bay presets',
     empty: 'No presets in this directory. Save one or pick another file.', browse: 'Pick another file...',
   },
   nav: {
@@ -169,29 +170,5 @@ export const en = {
     testNote: 'Trigger test note (C3)', testNoteHint: 'Sends a C3 note when the patch has MIDI CV and no active sequence.',
     render: 'Render WAV', cancel: 'Cancel', rendering: 'Rendering WAV...', done: 'WAV exported: {file} ({sec}s, peak {peak} dBFS)', fail: 'WAV render failed: {reason}',
   },
-  ctx: {
-    noConns: 'No connections', disconnect: 'Disconnect: {from} -> {to}', disconnectAll: 'Disconnect all ({count})',
-    toneLight: 'Light', toneNormal: 'Normal', toneDark: 'Dark', showSignal: 'Show {type} signal', hideSignal: 'Hide {type} signal',
-    moveLeft: 'Move left', moveRight: 'Move right', pinRow: 'Move to next row', unpinRow: 'Return to auto row',
-    lockPos: 'Lock position', unlockPos: 'Unlock position', skinMenu: 'Faceplate >', lockSkin: 'Lock skin', unlockSkin: 'Unlock skin',
-    bypassModule: 'Bypass module (Ctrl+B)', unbypassModule: 'Unbypass module (Ctrl+B)',
-    initModule: 'Initialize', randomizeModule: 'Randomize',
-    duplicateModule: 'Duplicate module', duplicateWithCables: 'Duplicate with input cables', addModuleHere: 'Add module here...',
-    saveModulePreset: 'Save module preset...',
-    loadModulePreset: 'Load module preset...',
-    loadScalaTuning: 'Load Scala tuning (.scl / .kbm)...', resetTuning: 'Reset tuning to 12-TET',
-    scalaLoaded: 'Scala tuning loaded: {tuning}', scalaLoadFailed: 'Failed to load Scala tuning: {reason}',
-    presetWrongModule: 'The preset comes from a different module ({from} vs {to})',
-    presetLoaded: 'Preset loaded: {file}', presetSaved: 'Preset saved: {file}',
-    presetInvalid: 'Invalid preset: {reason}', presetUnknownModule: 'Module {moduleId} is not in the catalog',
-    presetUnknownInstance: 'No module with instanceId {instanceId}',
-    presetSaveFailed: 'Could not save the preset: {reason}', presetDownloaded: 'No access to the working directory; preset downloaded: {file}',
-    presetListFailed: 'Could not list the presets: {reason}', presetLoadFailed: 'Could not read the preset: {reason}',
-    selectionNone: 'Select at least one module in the rack to save it as a sub-patch',
-    selectionEmpty: 'The sub-patch has no module from the current catalog',
-    selectionSkipped: 'Skipped because they are not in the catalog: {list}',
-    selectionLoaded: 'Sub-patch inserted: {n} modules ({file})',
-    cableInsertNoPorts: 'Module {moduleId} has no matching input and output for that signal', cableInsertBusyPort: 'Input {port} of {instance} is already patched',
-    loadWavSample: 'Load WAV...', wavLoaded: 'WAV loaded: {file} ({sr} Hz)', wavLoadFailed: 'Failed to load WAV: {reason}',
-  },
+  ctx: CTX_LABELS,
 };

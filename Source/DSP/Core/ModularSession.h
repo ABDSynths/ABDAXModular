@@ -12,6 +12,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <string>
+#include <string_view>
 #include <type_traits>
 #include <unordered_map>
 #include <utility>
@@ -50,6 +52,10 @@ public:
                     const std::vector<AudioBusPairSpec>& audioBuses = {},
                     const std::vector<MidiRouteSpec>& midiOutRoutes = {},
                     const std::vector<std::uint32_t>& bypassedKeys = {});
+
+    // Chasis FX externo: JSON de fxRack.chassis (solo lado de control).
+    bool setFxRackChassis(std::uint32_t ownerInstanceKey, std::string_view chassisJson) noexcept;
+    void clearFxRackChassis() noexcept;
 
     void reclaimRetired();
     bool setModuleSample(std::uint32_t instanceKey,
@@ -165,6 +171,8 @@ private:
     std::vector<std::shared_ptr<const UserSampleData>> retiredSamples_{};
     std::unordered_map<std::uint32_t, std::array<float, 128>> liveTunings_{};
     std::array<TextParamSlot, kMaxTextParamSlots> textSlots_{};
+    std::uint32_t fxRackOwnerKey_{0};
+    std::string fxRackChassisJson_{};
 
     // Lock-free atomic state shared with RT audio & telemetry
     std::atomic<VuScopeModule*> primaryScope_{nullptr};

@@ -62,3 +62,10 @@ endif()
 # La definición del target vive en dry/CMakeLists.txt.
 # ============================================================
 include("${CMAKE_CURRENT_LIST_DIR}/dry/CMakeLists.txt")
+
+add_executable(ABDAXModular_DrySmoke
+    "${CMAKE_CURRENT_LIST_DIR}/Tests/ABDAXModular_DrySmoke.cpp"
+)
+target_link_libraries(ABDAXModular_DrySmoke PRIVATE abdmodular_engine ABDShared::Testing)
+enable_testing()
+add_test(NAME ABDAXModular_DrySmoke COMMAND ABDAXModular_DrySmoke)

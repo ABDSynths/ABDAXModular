@@ -1,10 +1,10 @@
 import { resolveExport } from './resolveExport.mjs';
 import { ABD_CUSTOM_AXO_PACK, emitAxp } from './emitAxp.mjs';
 import { emitPd } from './emitPd.mjs'; import { checkTextParams, normalizeTextParams } from './textParams.mjs';
+import { normalizeFxRack } from './fxRackPatch.mjs';
 const asMap = (m) => (m instanceof Map ? m : new Map(Object.entries(m ?? {})));
 const hasPort = (spec, direction, portId) => (spec?.ports ?? []).some((p) => p.direction === direction && p.id === portId);
 const hasParam = (spec, paramId) => Boolean(spec?.params && Object.hasOwn(spec.params, paramId));
-
 const slugify = (name) => {
   const s = String(name ?? 'patch')
     .normalize('NFKD')
@@ -14,8 +14,7 @@ const slugify = (name) => {
     .replace(/^-+|-+$/g, '');
   return s || 'patch';
 };
-
-export function serializeAbdmod({ metadata = {}, engine = {}, modules = [], cables = [], macros = {}, rowWidthHp = 84, surfaces = null } = {}) {
+export function serializeAbdmod({ metadata = {}, engine = {}, modules = [], cables = [], macros = {}, rowWidthHp = 84, surfaces = null, fxRack = null, warnings = null } = {}) {
   const now = new Date().toISOString();
   const normModules = modules.map((m) => ({
     instanceId: String(m.instanceId ?? ''),
@@ -34,7 +33,6 @@ export function serializeAbdmod({ metadata = {}, engine = {}, modules = [], cabl
     ...(normalizeTextParams(m.textParams) ? { textParams: normalizeTextParams(m.textParams) } : {}),
     params: { ...(m.params ?? {}) },
   }));
-
   const normCables = cables.map((c, idx) => ({
     id: String(c.id ?? `c${String(idx + 1).padStart(2, '0')}`),
     from: { instance: String(c.from?.instance ?? ''), port: String(c.from?.port ?? '') },
@@ -42,7 +40,7 @@ export function serializeAbdmod({ metadata = {}, engine = {}, modules = [], cabl
     color: c.color ?? null,
     normalled: Boolean(c.normalled),
   }));
-
+  const normFxRack = normalizeFxRack(fxRack, modules, warnings ?? []);
   const normMacros = {};
   for (const [k, v] of Object.entries(macros ?? {})) {
     const idx = Number(String(k).replace(/^macro_/, ''));
@@ -50,7 +48,6 @@ export function serializeAbdmod({ metadata = {}, engine = {}, modules = [], cabl
       normMacros[`macro_${idx}`] = { instanceId: String(v.instanceId), paramId: String(v.paramId) };
     }
   }
-
   return {
     format: 'abdmod',
     schemaVersion: 1,
@@ -72,11 +69,11 @@ export function serializeAbdmod({ metadata = {}, engine = {}, modules = [], cabl
       modules: normModules,
     },
     cables: normCables,
+    ...(normFxRack ? { fxRack: normFxRack } : {}),
     ...(Object.keys(normMacros).length > 0 ? { macros: normMacros } : {}),
     ...(surfaces && typeof surfaces === 'object' ? { surfaces } : {}),
   };
 }
-
 export const stringifyAbdmod = (patch) => `${JSON.stringify(patch, null, 2)}\n`;
 
 export function parseAndValidateAbdmod(rawTextOrObj, specsById) {
@@ -95,12 +92,10 @@ export function parseAndValidateAbdmod(rawTextOrObj, specsById) {
   const errors = [];
   const warnings = [];
   const specs = asMap(specsById);
-
   if (raw.format !== 'abdmod') errors.push(`format invalido: ${String(raw.format)}`);
   if (raw.schemaVersion !== 1) errors.push(`schemaVersion no soportada: ${String(raw.schemaVersion)}`);
   if (!Array.isArray(raw.rack?.modules)) errors.push('rack.modules debe ser un arreglo');
   if (raw.cables !== undefined && !Array.isArray(raw.cables)) errors.push('cables debe ser un arreglo');
-
   const seenIds = new Set();
   const specByInstance = new Map();
   for (const mod of raw.rack?.modules ?? []) {
@@ -117,7 +112,6 @@ export function parseAndValidateAbdmod(rawTextOrObj, specsById) {
     else specByInstance.set(iid, specs.get(mid));
     checkTextParams(mod?.textParams, iid, specByInstance.get(iid), errors);
   }
-
   for (const c of raw.cables ?? []) {
     const fInst = c?.from?.instance;
     const tInst = c?.to?.instance;
@@ -132,7 +126,6 @@ export function parseAndValidateAbdmod(rawTextOrObj, specsById) {
     if (!seenIds.has(tInst)) errors.push(`Cable ${c?.id ?? '?'} apunta a destino inexistente: ${tInst}`);
     else if (toSpec && !hasPort(toSpec, 'in', c.to.port)) errors.push(`Cable ${c?.id ?? '?'} puerto de entrada inexistente en ${tInst}: ${c.to.port}`);
   }
-
   const validMacros = {};
   for (const [k, v] of Object.entries(raw.macros ?? {})) {
     const iid = typeof v?.instanceId === 'string' ? v.instanceId : '';
@@ -149,8 +142,10 @@ export function parseAndValidateAbdmod(rawTextOrObj, specsById) {
     }
     validMacros[k] = { instanceId: iid, paramId: pid };
   }
-
   if (errors.length > 0) return { ok: false, errors };
+  const fxWarnings = [];
+  const validFxRack = normalizeFxRack(raw.fxRack, raw.rack.modules, fxWarnings);
+  warnings.push(...fxWarnings);
 
   const patch = serializeAbdmod({
     metadata: raw.metadata,
@@ -160,6 +155,7 @@ export function parseAndValidateAbdmod(rawTextOrObj, specsById) {
     macros: validMacros,
     rowWidthHp: raw.rack.rowWidthHp,
     surfaces: raw.surfaces ?? null,
+    fxRack: validFxRack,
   });
   return { ok: true, patch, warnings };
 }

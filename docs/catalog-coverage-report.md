@@ -8,14 +8,14 @@ Fuentes cruzadas: `Source/Generated/ModuleSpecs.gen.h`, `WebUI/src/preview/wasmS
 
 | Categoria | Cobertura | Estado |
 | --- | --- | --- |
-| ModuleSpecs.gen.h (modulos) | 234/234 | ok |
-| ModuleSpecs.gen.h (ParamId) | 798/798 | ok |
-| wasmSync.mjs (MODULE_ID_TO_ENUM) | 234/234 | ok |
-| wasmSync.mjs (PARAM_KEY_TO_ID) | 798/798 | ok |
-| Fichas tecnicas ES/EN | 234/234 | ok |
-| Miniaturas WebP | 234/234 | ok |
+| ModuleSpecs.gen.h (modulos) | 235/235 | ok |
+| ModuleSpecs.gen.h (ParamId) | 809/809 | ok |
+| wasmSync.mjs (MODULE_ID_TO_ENUM) | 235/235 | ok |
+| wasmSync.mjs (PARAM_KEY_TO_ID) | 809/809 | ok |
+| Fichas tecnicas ES/EN | 235/235 | ok |
+| Miniaturas WebP | 234/235 | falta |
 
-Catalogo: 234 modulos, 798 parametros numericos y 1 parametro de texto
+Catalogo: 235 modulos, 809 parametros numericos y 1 parametro de texto
 (`expr_audio.formula`, que vive en `TextParamId`/`kTextParams` y no cuenta como `ParamId`).
 
 Codigo, fichas y miniaturas al 100%.
@@ -108,6 +108,7 @@ Codigo, fichas y miniaturas al 100%.
 | `filter_bank` | filter | 15 | ok | ok | ok | ok |
 | `flanger` | fx | 6 | ok | ok | ok | ok |
 | `freq_shifter` | fx | 5 | ok | ok | ok | ok |
+| `fx_rack_io` | fx | 11 | ok | ok | ok | falta |
 | `gate_and` | utility | 0 | ok | ok | ok | ok |
 | `gate_decoder` | utility | 0 | ok | ok | ok | ok |
 | `gate_delay` | utility | 2 | ok | ok | ok | ok |

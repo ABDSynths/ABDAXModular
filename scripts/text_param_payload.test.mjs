@@ -41,6 +41,7 @@ test('abdmWorklet.js copia SET_TEXT_PARAM a un buffer fijo sin compilar formulas
   const worklet = fs.readFileSync(workletFile, 'utf8');
   assert.ok(worklet.includes("data.type === 'SET_TEXT_PARAM'"));
   assert.ok(worklet.includes('d.textParams'), 'SET_TEXT_PARAM debe reaplicarse al hacer SYNC_GRAPH');
+  assert.ok(worklet.includes('d.fxRack') && worklet.includes('abdm_set_fxrack_chassis'), 'SYNC_GRAPH debe aplicar fxRack.chassis');
   assert.ok(worklet.includes('abdm_set_text_param'), 'el worklet debe llamar a abdm_set_text_param');
   assert.ok(worklet.includes('this.textParamPtr = this.wasm.malloc(TEXT_PARAM_BYTES)'), 'buffer fijo reservado una vez');
   // AudioWorkletGlobalScope no tiene TextEncoder: la copia UTF-8 se hace a mano en el heap.

@@ -45,7 +45,7 @@ export class BridgeNative {
       params: payload.params ?? [],
       textParams: payload.textParams ?? [],
       macros: payload.macros ?? [],
-      routing: payload.routing ?? null,
+      routing: payload.routing ?? null, fxRack: payload.fxRack ?? null,
       midiRoutes: payload.midiRoutes ?? [],
       audioBuses: payload.audioBuses ?? [],
       audioInKey: Number(payload.audioInKey ?? 0),
@@ -105,7 +105,7 @@ export class BridgeNative {
     const juce = this.win?.__JUCE__;
     const registered = juce?.initialisationData?.__juce__functions;
     const backend = juce?.backend;
-    if (!backend?.emitEvent || !Array.isArray(registered) || !registered.includes(name)) return Promise.resolve(null);
+    if (!backend?.emitEvent || (Array.isArray(registered) && !registered.includes(name))) return Promise.resolve(null);
     const resultId = ++this._invokeId;
     return new Promise((resolve) => {
       const onDone = (payload) => {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import path from 'node:path';
 import {
   MODULE_ID_TO_ENUM,
   PARAM_KEY_TO_ID,
@@ -11,31 +11,7 @@ import {
   getPortLocalIndex,
 } from '../WebUI/src/preview/wasmSync.mjs';
 import { syncWarningText } from '../WebUI/src/preview/syncWarnings.mjs';
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-
-const parseCppEnum = (headerText, enumName) => {
-  const re = new RegExp(`enum class ${enumName}\\s*:\\s*std::uint(?:8|16)_t\\s*\\{([\\s\\S]*?)\\};`);
-  const m = headerText.match(re);
-  assert.ok(m, `No se encontro enum class ${enumName} en ModuleSpecs.gen.h`);
-  const entries = new Map();
-  for (const line of m[1].split('\n')) {
-    const item = line.trim().match(/^([a-z0-9_]+)\s*=\s*(\d+),?$/);
-    if (item) entries.set(item[1], Number(item[2]));
-  }
-  return entries;
-};
-
-const loadAllSpecs = () => {
-  const dir = path.join(root, 'specs', 'modules');
-  const map = new Map();
-  for (const file of fs.readdirSync(dir)) {
-    if (!file.endsWith('.module.json')) continue;
-    const spec = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
-    map.set(spec.id, spec);
-  }
-  return map;
-};
+import { loadAllSpecs, parseCppEnum, root } from './lib/wasmSyncTestFixtures.mjs';
 
 test('wasmSync tiene paridad 1-a-1 con ModuleId y ParamId de ModuleSpecs.gen.h', () => {
   const header = fs.readFileSync(path.join(root, 'Source', 'Generated', 'ModuleSpecs.gen.h'), 'utf8');
@@ -43,14 +19,14 @@ test('wasmSync tiene paridad 1-a-1 con ModuleId y ParamId de ModuleSpecs.gen.h',
   const cppParams = parseCppEnum(header, 'ParamId');
   cppParams.delete('none');
 
-  assert.equal(Object.keys(MODULE_ID_TO_ENUM).length, 234);
-  assert.equal(cppModules.size, 234);
+  assert.equal(Object.keys(MODULE_ID_TO_ENUM).length, 235);
+  assert.equal(cppModules.size, 235);
   for (const [name, val] of cppModules) {
     assert.equal(getModuleEnumId(name), val, `Mismatch ModuleId ${name}`);
   }
 
-  assert.equal(Object.keys(PARAM_KEY_TO_ID).length, 798);
-  assert.equal(cppParams.size, 798);
+  assert.equal(Object.keys(PARAM_KEY_TO_ID).length, 809);
+  assert.equal(cppParams.size, 809);
   for (const [key, val] of cppParams) {
     assert.equal(PARAM_KEY_TO_ID[key], val, `Mismatch ParamId ${key}`);
   }
@@ -166,6 +142,26 @@ test('los avisos son estructurados, distinguen modulo sin equivalente y deduplic
   assert.equal(payload.wires.length, 1, 'el duplicado no se envia dos veces al motor');
   assert.deepEqual(payload.warnings.map((w) => w.code), ['cable_duplicado', 'modulo_sin_equivalente']);
   assert.equal(syncWarningText(payload.warnings[0]), 'cable duplicado: vco_1.out -> vca_1.in'); assert.equal(syncWarningText(payload.warnings[1]), 'modulo sin equivalente en el motor: raro_1.out -> vca_1.in');
+});
+
+test('buildSyncGraphPayload envia fxRack.chassis con el primer fx_rack_io como dueno', () => {
+  const chassis = { topology: 3, slotCount: 8, limiterEnabled: true, limiterCeilingDb: -0.2, slots: [{ idx: 0, engine: 5, algoId: 'tape_sat' }] };
+  const fxRack = { version: 1, ownerInstanceId: 'fx1', chassis };
+  const modules = [
+    { instanceId: 'fx1', moduleId: 'fx_rack_io', params: {} },
+    { instanceId: 'fx2', moduleId: 'fx_rack_io', params: {} },
+  ];
+  const keyRegistry = createInstanceKeyRegistry();
+  const payload = buildSyncGraphPayload({ modules, cables: [], fxRack, keyRegistry });
+  assert.equal(payload.fxRack.ownerInstanceId, 'fx1');
+  assert.equal(payload.fxRack.ownerInstanceKey, keyRegistry.get('fx1'));
+  assert.equal(payload.fxRack.chassis.slots[0].engine, 5);
+  assert.equal(payload.fxRack.chassis.slots[0].algoId, 'tape_sat');
+  const fromSecond = buildSyncGraphPayload({ modules, cables: [], fxRack: { ...fxRack, ownerInstanceId: 'fx2' }, keyRegistry });
+  assert.equal(fromSecond.fxRack.ownerInstanceId, 'fx1');
+  assert.equal(buildSyncGraphPayload({ modules: [{ instanceId: 'vco1', moduleId: 'vco' }], cables: [], fxRack, keyRegistry }).fxRack, null);
+  assert.equal(buildSyncGraphPayload({ modules, cables: [], fxRack: { ...fxRack, ownerInstanceId: 'otro' }, keyRegistry }).fxRack, null);
+  assert.equal(buildSyncGraphPayload({ modules, cables: [], keyRegistry }).fxRack, null);
 });
 
 test('ficheros de Encargo 7 cumplen <200 lineas, LF, sin BOM, 0 emojis, 0 colores literales y 0 __JUCE__', () => {

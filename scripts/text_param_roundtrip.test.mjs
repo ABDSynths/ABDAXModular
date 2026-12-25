@@ -50,6 +50,37 @@ test('BridgeWasm manda SET_TEXT_PARAM con numeros y texto', () => {
   assert.deepEqual(sent, [{ type: 'SET_TEXT_PARAM', instanceKey: 7, textParamId: 1, text: '42' }]);
 });
 
+test('el worklet aplica fxRack.chassis en SYNC_GRAPH como UTF-8 compacto y lo limpia si falta', async () => {
+  const Processor = await loadWorklet();
+  const buffer = new ArrayBuffer(65536);
+  const seen = [];
+  let freed = -1;
+  const proc = new Processor();
+  proc.isReady = true;
+  proc.HEAPU8 = new Uint8Array(buffer);
+  proc.wasm = {
+    memory: { buffer },
+    malloc: () => 1024,
+    free: (ptr) => { freed = ptr; },
+    abdm_reset_graph_builder: () => {},
+    abdm_builder_add_module: () => {},
+    abdm_builder_commit: () => 1,
+    abdm_set_fxrack_chassis: (key, ptr) => {
+      if (!ptr) { seen.push({ key, json: null }); return; }
+      const u8 = new Uint8Array(buffer);
+      let end = ptr;
+      while (u8[end] !== 0) end += 1;
+      seen.push({ key, json: new TextDecoder().decode(u8.subarray(ptr, end)) });
+    },
+  };
+  const chassis = { topology: 3, slots: [{ idx: 0, engine: 5, name: 'Señal' }] };
+  proc.handleMessage({ type: 'SYNC_GRAPH', nodes: [{ instanceId: 'fx1', instanceKey: 9, moduleIdEnum: 0 }], wires: [], fxRack: { ownerInstanceId: 'fx1', ownerInstanceKey: 9, chassis } });
+  assert.deepEqual(seen[0], { key: 9, json: JSON.stringify(chassis) });
+  assert.equal(freed, 1024);
+  proc.handleMessage({ type: 'SYNC_GRAPH', nodes: [], wires: [], fxRack: null });
+  assert.deepEqual(seen[1], { key: 0, json: null });
+});
+
 test('el worklet copia el texto al buffer fijo y lo trunca a 1024 bytes con NUL', async () => {
   const Processor = await loadWorklet();
   const buffer = new ArrayBuffer(8192);

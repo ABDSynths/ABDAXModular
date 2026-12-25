@@ -41,13 +41,17 @@ foreach(s IN LISTS ABDM_CORE_DSP_SOURCES)
     endif()
 endforeach()
 
-add_library(ABDAXModular_SharedDsp STATIC ${ABDM_DRY_SHARED_SRCS})
-target_include_directories(ABDAXModular_SharedDsp SYSTEM PUBLIC ${ABDM_SHARED_INCLUDE_DIRS})
+if(NOT TARGET ABDAXModular_SharedDsp)
+    add_library(ABDAXModular_SharedDsp STATIC ${ABDM_DRY_SHARED_SRCS})
+    target_include_directories(ABDAXModular_SharedDsp SYSTEM PUBLIC ${ABDM_SHARED_INCLUDE_DIRS})
+endif()
 
-add_library(ABDAXModular_Core STATIC ${ABDM_DRY_CORE_SRCS})
-target_include_directories(ABDAXModular_Core PUBLIC ${ABDM_CORE_INCLUDE_DIRS})
-target_include_directories(ABDAXModular_Core SYSTEM PUBLIC ${ABDM_SHARED_INCLUDE_DIRS})
-target_link_libraries(ABDAXModular_Core PUBLIC ABDAXModular_SharedDsp)
+if(NOT TARGET ABDAXModular_Core)
+    add_library(ABDAXModular_Core STATIC ${ABDM_DRY_CORE_SRCS})
+    target_include_directories(ABDAXModular_Core PUBLIC ${ABDM_CORE_INCLUDE_DIRS})
+    target_include_directories(ABDAXModular_Core SYSTEM PUBLIC ${ABDM_SHARED_INCLUDE_DIRS})
+    target_link_libraries(ABDAXModular_Core PUBLIC ABDAXModular_SharedDsp)
+endif()
 
 # 3. Engine library + Plugin targets (CLAP, VST3, VST2, Standalone)
 add_library(abdmodular_engine STATIC
@@ -81,22 +85,6 @@ abd_add_synth_plugin(
     AU_MANUFACTURER_CODE "ABDS"
     AU_SUBTYPE_CODE "MODU"
 )
-
-set(MODULAR_ROM_BANK_SIDECAR "${MODULAR_ROOT}/Roland_D50.abdbank")
-if(NOT EXISTS "${MODULAR_ROM_BANK_SIDECAR}")
-    set(MODULAR_ROM_BANK_SIDECAR "${MODULAR_ROOT}/Tests/fixtures/Roland_D50.abdbank")
-endif()
-if(EXISTS "${MODULAR_ROM_BANK_SIDECAR}")
-    foreach(_tgt IN ITEMS ABDAXModular_Standalone ABDAXModular_VST3 ABDAXModular_CLAP)
-        if(TARGET ${_tgt})
-            add_custom_command(TARGET ${_tgt} POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${_tgt}>/FactoryBanks/ABDAXModular"
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different "${MODULAR_ROM_BANK_SIDECAR}" "$<TARGET_FILE_DIR:${_tgt}>/FactoryBanks/ABDAXModular/Roland_D50.abdbank"
-                COMMENT "Staging Roland_D50.abdbank sidecar seed next to ${_tgt}"
-            )
-        endif()
-    endforeach()
-endif()
 
 if(WIN32 AND TARGET ABDModular_Standalone AND EXISTS "${MODULAR_ROOT}/Assets/icons/abdmodular.rc")
     target_sources(ABDModular_Standalone PRIVATE "${MODULAR_ROOT}/Assets/icons/abdmodular.rc")

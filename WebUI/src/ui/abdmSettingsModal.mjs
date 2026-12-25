@@ -1,154 +1,86 @@
-import { createModalDialog } from '@abdsynths/shared/components';
-import { createWorkspaceStorageDriver } from '@abdsynths/shared/utils/BanksStorage/index.js';
-import { getLocale, onLocaleChange, setLocale, t } from '../i18n/abdmI18n.mjs';
+// Adaptador fino: delega en createGlobalSettingsModal de @abdsynths/shared
+// (Components/AudioMidiSettings/GlobalSettingsModal.js). No se reimplementa
+// GlobalSettingsModal. Conecta SuiteWorkspaceRoot, I18n ES/EN y las 11
+// familias THEME_FAMILIES con variante dark/light (listThemeIds = 22 IDs).
+import { createGlobalSettingsModal, THEME_FAMILIES, listThemeIds } from '@abdsynths/shared/components';
+import { getLocale, setLocale, t } from '../i18n/abdmI18n.mjs';
 import { presetDir } from '../io/presetStore.mjs';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function renderMidiCol(list, heading, interactive = false) {
-  const rows = list?.length
-    ? list.map((d) => {
-        const cls = interactive ? 'abdm-midi-row abdm-midi-row--btn' : 'abdm-midi-row';
-        const attrs = interactive ? ` data-midi-input-id="${esc(d.id)}" data-enabled="${d.enabled ? '1' : '0'}" role="button" tabindex="0"` : '';
-        return `<div class="${cls}"${attrs}><span class="abdm-midi-name" title="${esc(d.name)}">${esc(d.name)}</span><span class="abdm-midi-state">${esc(t(d.enabled ? 'abdmSettings.midiConnected' : 'abdmSettings.midiDisconnected'))}</span></div>`;
-      }).join('')
-    : `<p class="abdm-midi-empty">${esc(t('abdmSettings.midiEmpty'))}</p>`;
-  return `<div class="abdm-midi-col"><span class="abdm-midi-col__title">${esc(heading)}</span>${rows}</div>`;
-}
+const initialTheme = () => {
+  const scheme = typeof getScheme === 'function' ? getScheme() : 'dark';
+  return scheme === 'light' ? 'ms2000-light' : 'ms2000';
+};
 
 export function createAbdmSettingsModal({ bridge, getSampleRate, getScheme, onSchemeChange, onNotice, onCommitted } = {}) {
-  let state = bridge?.loadLocalSettingsFallback?.() ?? { workingDirectory: '', locale: getLocale(), colorScheme: getScheme?.() || 'dark' };
-  const shell = createModalDialog({
-    id: 'abdm-settings-dialog',
-    badge: t('abdmSettings.badge'),
-    title: t('abdmSettings.title'),
-    className: 'abdm-settings-dialog',
-    size: 'md',
-    mode: 'modal',
-    closedby: 'any',
-    closeLabel: t('common.close'),
-  });
-
-  const commit = (nextPartial = {}) => {
-    state = { ...state, ...nextPartial };
-    bridge?.updateSystemSettings?.(state);
-    onCommitted?.(state);
-    onNotice?.(t('abdmSettings.savedNotice'));
+  const themeIds = listThemeIds(); // 11 familias x dark+light = 22 IDs
+  const themeByFamily = Object.fromEntries(THEME_FAMILIES.map((f) => [f.family, f]));
+  let state = {
+    workingDirectory: bridge?.loadLocalSettingsFallback?.()?.workingDirectory ?? '',
+    locale: getLocale(),
+    colorScheme: typeof getScheme === 'function' ? getScheme() : 'dark',
+    themeFamily: initialTheme(),
   };
 
-  const render = () => {
-    const sr = Math.round(getSampleRate?.() || 48000);
-    const isNative = Boolean(bridge?.isNative);
-    const midi = bridge?.getMidiDevices?.() ?? { inputs: [], outputs: [] };
-    const locale = getLocale();
-    const scheme = getScheme?.() || state.colorScheme || 'dark';
-    const engineTxt = t(isNative ? 'abdmSettings.engineNative' : 'abdmSettings.engineWasm', { sr });
-    const midiHint = isNative ? t('abdmSettings.midiNativeHint') : t('abdmSettings.midiWebHint');
-
-    shell.body.innerHTML = `
-      <div class="abdm-settings-grid">
-        <div class="abdm-settings-field abdm-settings-field--full">
-          <label class="abdm-settings-label" for="abdm-set-workdir">${esc(t('abdmSettings.workDirLabel'))}</label>
-          <div class="abdm-settings-row">
-            <input type="text" class="abdm-settings-input" id="abdm-set-workdir" value="${esc(state.workingDirectory)}" placeholder="${esc(t('abdmSettings.workDirPlaceholder'))}" />
-            <button type="button" class="abdm-settings-btn" id="abdm-btn-browse">${esc(t('abdmSettings.browseBtn'))}</button>
-          </div>
-          <span class="abdm-settings-hint">${esc(t('abdmSettings.workDirHint'))}</span>
-        </div>
+  const modal = createGlobalSettingsModal({
+    id: 'abdm-settings-dialog',
+    initialState: { ...state },
+    getLocale,
+    getThemeFamily: () => state.themeFamily,
+    onCommit: (next) => {
+      state = { ...state, ...next };
+      onCommitted?.(state);
+      onNotice?.(t('abdmSettings.savedNotice'));
+    },
+    onLocaleChange: (loc) => {
+      setLocale(loc);
+      state.locale = loc;
+      onNotice?.(t('abdmSettings.savedNotice'));
+    },
+    onSchemeChange: (sch) => {
+      state.colorScheme = sch;
+      state.themeFamily = sch === 'light' ? 'ms2000-light' : 'ms2000';
+      onSchemeChange?.(sch);
+    },
+    onThemeFamilyChange: (tf) => {
+      state.themeFamily = tf;
+      state.colorScheme = tf.endsWith('-light') ? 'light' : 'dark';
+      onSchemeChange?.(state.colorScheme);
+    },
+    onClose: () => {},
+    chooseWorkingDir: () => bridge?.chooseWorkingDir?.(),
+    pickBanksRootDir: () => bridge?.pickBanksRootDir?.(),
+    getBanksRootDir: () => bridge?.getBanksRootDir?.(),
+    bridge,
+    getSampleRate,
+    getMidiDevices: () => bridge?.getMidiDevices?.() ?? { inputs: [], outputs: [] },
+    isNative: () => Boolean(bridge?.isNative),
+    onSelectAudioDevice: () => {},
+    onSelectSampleRate: () => {},
+    onSelectBufferSize: () => {},
+    onRefreshMidi: () => bridge?.refreshMidiDevices?.(),
+    onSelectMidiInput: () => {},
+    renderExtraSections: (s) => {
+      const wd = String(s.workingDirectory ?? '');
+      return `
         <div class="abdm-settings-field abdm-settings-field--full">
           <span class="abdm-settings-label">${esc(t('abdmSettings.presetDirsSection'))}</span>
-          <div class="abdm-settings-row"><span class="abdm-settings-hint">${esc(t('abdmSettings.presetModulesDir'))}: ${esc(presetDir('module', state.workingDirectory) || '-')}</span></div>
-          <div class="abdm-settings-row"><span class="abdm-settings-hint">${esc(t('abdmSettings.presetPatchesDir'))}: ${esc(presetDir('patch', state.workingDirectory) || '-')}</span></div>
-          <span class="abdm-settings-hint">${esc(t('abdmSettings.presetDirsHint'))}</span>
-        </div>
-        <label class="abdm-settings-field">
-          <span class="abdm-settings-label">${esc(t('abdmSettings.localeLabel'))}</span>
-          <select class="abdm-settings-select" id="abdm-set-locale">
-            <option value="es"${locale === 'es' ? ' selected' : ''}>Espanol (ES)</option>
-            <option value="en"${locale === 'en' ? ' selected' : ''}>English (EN)</option>
-          </select>
-        </label>
-        <label class="abdm-settings-field">
-          <span class="abdm-settings-label">${esc(t('abdmSettings.uiSchemeLabel'))}</span>
-          <select class="abdm-settings-select" id="abdm-set-scheme">
-            <option value="dark"${scheme === 'dark' ? ' selected' : ''}>${esc(t('abdmSettings.schemeDark'))}</option>
-            <option value="light"${scheme === 'light' ? ' selected' : ''}>${esc(t('abdmSettings.schemeLight'))}</option>
-          </select>
-        </label>
-        <div class="abdm-settings-field abdm-settings-field--full">
-          <span class="abdm-settings-label">${esc(t('abdmSettings.engineLabel'))}</span>
-          <div class="abdm-settings-pill">${esc(engineTxt)}</div>
-        </div>
-        <div class="abdm-settings-field abdm-settings-field--full">
-          <div class="abdm-settings-row" style="justify-content: space-between;">
-            <span class="abdm-settings-label">${esc(t('abdmSettings.midiSection'))}</span>
-            <button type="button" class="abdm-settings-btn" id="abdm-btn-refresh-midi">${esc(t('abdmSettings.midiRefresh'))}</button>
-          </div>
-          <div class="abdm-midi-grid">
-            ${renderMidiCol(midi.inputs, t('abdmSettings.midiInputs'), isNative && midi.isStandalone)}
-            ${renderMidiCol(midi.outputs, t('abdmSettings.midiOutputs'), false)}
-          </div>
-          <span class="abdm-settings-hint">${esc(midiHint)}</span>
-        </div>
-      </div>`;
-
-    const dirIn = shell.body.querySelector('#abdm-set-workdir');
-    dirIn?.addEventListener('change', () => { commit({ workingDirectory: dirIn.value.trim() }); if (shell.isOpen()) render(); });
-    shell.body.querySelector('#abdm-btn-browse')?.addEventListener('click', async () => {
-      let picked = await bridge?.chooseWorkingDir?.();
-      if (!picked) {
-        try {
-          const res = await createWorkspaceStorageDriver().pickBanksRootDir?.();
-          picked = res?.banksRootDir || (typeof res === 'string' ? res : '');
-        } catch { /* cancelled */ }
-      }
-      if (picked && dirIn) { dirIn.value = picked; commit({ workingDirectory: picked }); if (shell.isOpen()) render(); }
-    });
-    shell.body.querySelector('#abdm-set-locale')?.addEventListener('change', (e) => {
-      const nextLocale = e.target.value;
-      setLocale(nextLocale);
-      commit({ locale: nextLocale });
-    });
-    shell.body.querySelector('#abdm-set-scheme')?.addEventListener('change', (e) => {
-      const nextScheme = e.target.value;
-      onSchemeChange?.(nextScheme);
-      commit({ colorScheme: nextScheme });
-    });
-    shell.body.querySelector('#abdm-btn-refresh-midi')?.addEventListener('click', () => {
-      bridge?.refreshMidiDevices?.();
-      render();
-    });
-    for (const row of shell.body.querySelectorAll('[data-midi-input-id]')) {
-      const toggle = () => bridge?.selectMidiInput?.(row.getAttribute('data-enabled') === '1' ? '' : row.getAttribute('data-midi-input-id'));
-      row.addEventListener('click', toggle);
-      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
-    }
-  };
-
-  const unsubLocale = onLocaleChange(() => {
-    shell.badgeEl.textContent = t('abdmSettings.badge');
-    shell.titleEl.textContent = t('abdmSettings.title');
-    if (shell.isOpen()) render();
+          <div class="abdm-settings-row"><span class="abdm-settings-hint">${esc(t('abdmSettings.presetModulesDir'))}: ${esc(presetDir('module', wd) || '-')}</span></div>
+          <div class="abdm-settings-row"><span class="abdm-settings-hint">${esc(t('abdmSettings.presetPatchesDir'))}: ${esc(presetDir('patch', wd) || '-')}</span></div>
+        </div>`;
+    },
   });
 
-  const syncFromHost = (next) => {
-    if (!next || typeof next !== 'object') return;
-    state = { ...state, ...next };
-    if (next.locale === 'es' || next.locale === 'en') setLocale(next.locale);
-    if (next.colorScheme === 'dark' || next.colorScheme === 'light') onSchemeChange?.(next.colorScheme);
-    if (shell.isOpen()) render();
-  };
-
-  const open = () => {
-    shell.dialog.removeAttribute('data-theme');
-    render();
-    shell.open();
-  };
+  const shell = modal.getDialogShell?.();
+  const isOpen = () => Boolean(shell?.isOpen?.());
 
   return {
-    open,
-    toggle: () => (shell.isOpen() ? shell.close() : open()),
-    syncFromHost,
-    destroy: () => { unsubLocale(); shell.destroy?.(); },
+    open: () => modal.open(),
+    toggle: () => (isOpen() ? (modal.close?.(), false) : (modal.open(), true)),
+    syncFromHost: (next) => modal.syncFromHost(next),
+    destroy: () => modal.destroy(),
+    getThemeIds: () => themeIds,
+    getThemeByFamily: () => themeByFamily,
   };
 }

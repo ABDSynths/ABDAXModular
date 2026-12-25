@@ -20,6 +20,14 @@ const makeEngine = (calls) => {
     abdm_builder_set_midi_out_route: () => {},
     abdm_builder_commit: () => { calls.commits++; },
     abdm_set_param: (k, id, v) => calls.params.push({ k, id, v }),
+    abdm_set_fxrack_chassis: (key, ptr) => {
+      if (!calls.fxRack) return;
+      if (!ptr) { calls.fxRack.push({ key, json: null }); return; }
+      const u8 = new Uint8Array(mem);
+      let end = ptr;
+      while (u8[end] !== 0) end += 1;
+      calls.fxRack.push({ key, json: new TextDecoder().decode(u8.subarray(ptr, end)) });
+    },
     abdm_set_transport: (bpm, play) => calls.transport.push({ bpm, play }),
     abdm_note_on: (n, v) => calls.notesOn.push({ n, v }),
     abdm_note_off: (n) => calls.notesOff.push(n),
@@ -61,6 +69,25 @@ test('renderPatchToWav renders WAV, syncs graph and emits midi events', async ()
   assert.ok(Math.abs(wav.channels[0][10] - 0.25) < 0.01);
   assert.ok(Math.abs(wav.channels[1][10] + 0.25) < 0.01);
   assert.ok(res.peakDb > -20);
+});
+
+test('renderPatchToWav aplica fxRack.chassis al fx_rack_io dueno en WASM', async () => {
+  const calls = { init: [], reset: 0, modules: [], wires: [], commits: 0, params: [], transport: [], notesOn: [], notesOff: [], allNotesOff: 0, fxRack: [] };
+  const chassis = { topology: 3, slotCount: 8, limiterEnabled: true, limiterCeilingDb: -0.2, slots: [{ idx: 0, engine: 5, algoId: 'tape_sat' }] };
+  const patch = {
+    rack: { modules: [{ instanceId: 'fx1', moduleId: 'fx_rack_io', params: {} }] }, cables: [],
+    fxRack: { version: 1, ownerInstanceId: 'fx1', chassis },
+  };
+  await renderPatchToWav({
+    patch, catalog: {}, durationSec: 0.005, sampleRate: 8000,
+    loadWasm: async () => new ArrayBuffer(8), instantiate: async () => makeEngine(calls),
+  });
+  assert.equal(calls.fxRack.length, 1);
+  assert.equal(calls.fxRack[0].key, calls.modules[0][0]);
+  const parsed = JSON.parse(calls.fxRack[0].json);
+  assert.equal(parsed.slots[0].engine, 5);
+  assert.equal(parsed.slots[0].algoId, 'tape_sat');
+  assert.equal(parsed.slots.length, 8);
 });
 
 test('renderPatchToWav supports 32-bit float WAV', async () => {

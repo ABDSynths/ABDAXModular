@@ -5,7 +5,7 @@ import { createModalDialog } from '@abdsynths/shared/components';
 import { t } from '../i18n/abdmI18n.mjs';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const TITLES = { module: 'presetPicker.titleModule', patch: 'presetPicker.titlePatch', selection: 'presetPicker.titleSelection' };
+const TITLES = { module: 'presetPicker.titleModule', patch: 'presetPicker.titlePatch', selection: 'presetPicker.titleSelection', fxrack: 'presetPicker.titleFxRack', fxbay: 'presetPicker.titleFxBay' };
 
 export function createPresetPicker() {
   let current = null;

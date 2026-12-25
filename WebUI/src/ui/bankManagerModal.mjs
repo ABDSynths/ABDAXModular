@@ -159,7 +159,7 @@ export async function openBankManagerModal({ getRackState, onNotice, initialBank
         if (existing) {
           bank = api.upsertBankPatch(bank, { ...existing, name }, { category, tags, favorite: existing.favorite, axolotiPortable: existing.axolotiPortable });
         } else {
-          const patch = serializeAbdmod({ metadata: { name }, modules: st.modules, cables: st.cables, macros: st.macroMap });
+          const patch = serializeAbdmod({ metadata: { name }, modules: st.modules, cables: st.cables, macros: st.macroMap, fxRack: st.fxRack ?? null });
           bank = api.upsertBankPatch(bank, patch, { category, tags, axolotiPortable: isRackPortable(st.modules, st.specsById) });
         }
         formHost.replaceChildren();

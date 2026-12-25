@@ -25,3 +25,10 @@ WebUI/src/generated/
 *.wav
 .DS_Store
 Thumbs.db
+
+# Build & local tool caches
+build*/
+.codebase-memory/
+__pycache__/
+*.pyc
+scratch/

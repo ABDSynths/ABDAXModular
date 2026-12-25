@@ -1,4 +1,4 @@
-import { createSynthNavBar } from '@abdsynths/shared/components';
+import { createSynthNavBar, createAboutDialog } from '@abdsynths/shared/components';
 import { getLocale, onLocaleChange, setLocale, t } from '../i18n/abdmI18n.mjs';
 import { buildAbdmMenus } from './abdmMenus.mjs';
 import { openSkinManagerModal } from './skinManagerModal.mjs';
@@ -26,7 +26,6 @@ export const applyUiScheme = (scheme) => {
 };
 
 export function mountAbdmNavbar(container, callbacks = {}) {
-  // Avisos de bancos e importaciones: mismo canal que el resto (log de sesion + pill).
   const forwardNotice = (message, severity) => callbacks.onNotice?.(message, severity);
   let locale = getLocale();
   let uiScheme = applyUiScheme(readScheme());
@@ -38,10 +37,7 @@ export function mountAbdmNavbar(container, callbacks = {}) {
 
   const makeBtn = (id, cls, text, attrs = {}) => {
     const b = document.createElement('button');
-    b.id = id;
-    b.className = cls;
-    b.type = 'button';
-    b.textContent = text;
+    b.id = id; b.className = cls; b.type = 'button'; b.textContent = text;
     for (const [k, v] of Object.entries(attrs)) b.setAttribute(k, v);
     return b;
   };
@@ -52,7 +48,6 @@ export function mountAbdmNavbar(container, callbacks = {}) {
   statusSpan.textContent = t('status.audioOff');
   const addBtn = makeBtn('add-module', 'preview-action', t('status.addModuleBtn'), { 'aria-label': t('status.addModuleAria'), 'data-nav-priority': '7' });
   addBtn.addEventListener('click', () => callbacks.onAddModule?.());
-  // Indicador de zoom: el texto lo pone updateState y el clic vuelve al 100 %.
   const zoomBtn = makeBtn('rack-zoom-btn', 'preview-action', '100%', { 'aria-label': t('rack.zoomAria'), title: t('rack.zoomAria'), 'data-nav-pin': 'true' });
   zoomBtn.addEventListener('click', () => callbacks.onZoomReset?.());
   const recordBtn = makeBtn('record-wav', 'preview-action', t('status.recordWav'), { 'aria-pressed': 'false', 'aria-label': t('status.recordWav'), 'data-nav-pin': 'true' });
@@ -94,22 +89,24 @@ export function mountAbdmNavbar(container, callbacks = {}) {
     setBrandSubtitle(t('nav.subtitle'));
   };
 
+  const about = createAboutDialog({
+    appName: 'ABDAXModular',
+    subtitle: t('nav.subtitle'),
+    subtitleEs: 'Sintetizador Modular Eurorack Virtual',
+    description: 'Patchable Eurorack modular DSP workstation with WebAudio / WASM & JUCE native audio.',
+    descriptionEs: 'Estación modular Eurorack parcheable con motor DSP WebAudio / WASM y audio nativo JUCE.',
+    version: '0.1.0-alpha',
+    buildNumber: typeof __ABDM_BUILD_ID__ !== 'undefined' ? __ABDM_BUILD_ID__ : 'dev',
+    buildDate: typeof __ABDM_BUILD_DATE__ !== 'undefined' ? __ABDM_BUILD_DATE__ : '',
+    author: 'ABDSynths', copyright: '© 2026 ABDSynths',
+    manifestUrl: 'https://raw.githubusercontent.com/ajabadia/ABDSynths-releases/main/manifests/abdmodular.json',
+  });
+
   const navBar = createSynthNavBar({
-    container, locale, menus: buildAbdmMenus(lastState), compactMenuBreakpoint: 1520,
+    container, locale, menus: buildAbdmMenus(lastState),
     brand: { title: 'ABDAXModular', subtitle: t('nav.subtitle') }, brandPosition: 'right', rightSlot,
     activeValues: { locale, uiScheme, cabinetSkin: lastState.cabinetSkin },
-    aboutDialog: {
-      appName: 'ABDAXModular',
-      subtitle: 'Virtual Eurorack Modular Synthesizer',
-      subtitleEs: 'Sintetizador Modular Eurorack Virtual',
-      description: 'Patchable Eurorack modular DSP workstation with WebAudio / WASM & JUCE native audio.',
-      descriptionEs: 'Estación modular Eurorack parcheable con motor DSP WebAudio / WASM y audio nativo JUCE.',
-      version: '0.1.0-alpha',
-      buildNumber: typeof __ABDM_BUILD_ID__ !== 'undefined' ? __ABDM_BUILD_ID__ : 'dev',
-      buildDate: typeof __ABDM_BUILD_DATE__ !== 'undefined' ? __ABDM_BUILD_DATE__ : '',
-      author: 'ABDSynths', copyright: '© 2026 ABDSynths',
-      manifestUrl: 'https://raw.githubusercontent.com/ajabadia/ABDSynths-releases/main/manifests/abdmodular.json',
-    },
+    aboutDialog: about,
     onAction: (action, value) => {
       if (action === 'locale' && (value === 'es' || value === 'en')) {
         setLocale(value); callbacks.onLocaleChange?.(value); return;
@@ -161,7 +158,7 @@ export function mountAbdmNavbar(container, callbacks = {}) {
         initModule: () => callbacks.onInitModule?.(value),
         duplicateModule: () => callbacks.onDuplicateModule?.(value),
         loadModulePreset: () => callbacks.onLoadModulePreset?.(value),
-        saveModulePreset: () => callbacks.onSaveModulePreset?.(value),
+        saveModulePreset: () => callbacks.onSaveModulePreset?.(),
         savePatchPreset: () => callbacks.onSavePatchPreset?.(),
         loadPatchPreset: () => callbacks.onLoadPatchPreset?.(),
         saveSelection: () => callbacks.onSaveSelection?.(),

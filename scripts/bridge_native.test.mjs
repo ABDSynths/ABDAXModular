@@ -45,7 +45,8 @@ test('BridgeNative detecta __JUCE__.backend y envia abdmEvent completos', async 
   bridge.noteOn(48, 0.9);
   bridge.noteOff(48);
   bridge.setParam(4, 29, 880.5);
-  bridge.syncGraph({ nodes: [{ instanceKey: 1, moduleIdEnum: 5 }], wires: [], params: [], audioInKey: 0, audioOutKey: 8 });
+  const fxRack = { ownerInstanceId: 'fx1', ownerInstanceKey: 1, chassis: { topology: 3 } };
+  bridge.syncGraph({ nodes: [{ instanceKey: 1, moduleIdEnum: 5 }], wires: [], params: [], audioInKey: 0, audioOutKey: 8, fxRack });
   bridge.setDiagnostic440(true);
   bridge.pitchBend(-0.5);
   bridge.modWheel(0.75);
@@ -57,6 +58,7 @@ test('BridgeNative detecta __JUCE__.backend y envia abdmEvent completos', async 
   assert.deepEqual(win.emitted[3], { eventId: 'abdmEvent', payload: { type: 'setParam', instanceKey: 4, paramId: 29, value: 880.5 } });
   assert.equal(win.emitted[4].payload.type, 'syncGraph');
   assert.equal(win.emitted[4].payload.audioOutKey, 8);
+  assert.deepEqual(win.emitted[4].payload.fxRack, fxRack);
   assert.deepEqual(win.emitted[5], { eventId: 'abdmEvent', payload: { type: 'setDiagnostic440', enabled: true } });
   assert.deepEqual(win.emitted[6], { eventId: 'abdmEvent', payload: { type: 'pitchBend', value: -0.5 } });
   assert.deepEqual(win.emitted[7], { eventId: 'abdmEvent', payload: { type: 'modWheel', value: 0.75 } });

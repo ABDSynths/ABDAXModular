@@ -1,6 +1,7 @@
 import { getModuleEnumId, getParamEnumId, getParamNameFromEnum, getTextParamEnumId } from './wasmSyncTables.mjs';
 export { MODULE_ID_TO_ENUM, PARAM_KEY_TO_ID, TEXT_PARAM_KEY_TO_ID, getModuleEnumId, getParamEnumId, getParamNameFromEnum, getTextParamEnumId } from './wasmSyncTables.mjs';
 import { cableIssue } from '../io/cableValidate.mjs';
+import { normalizeFxRack } from '../io/fxRackPatch.mjs';
 
 export function getPortLocalIndex(spec, portId, direction) {
   if (!spec || !Array.isArray(spec.ports)) return -1;
@@ -42,6 +43,7 @@ export function buildSyncGraphPayload({
   macroMap = {},
   getNorm01 = null,
   routing = null,
+  fxRack = null,
 }) {
   const nodes = [];
   // Cables descartados con su motivo: un puerto inventado no debe desaparecer sin aviso.
@@ -61,6 +63,12 @@ export function buildSyncGraphPayload({
     if (!audioInKey && inst.moduleId === 'audio_in') audioInKey = instanceKey;
     if (!audioOutKey && (inst.moduleId === 'audio_out' || inst.moduleId === 'audio_out_8')) audioOutKey = instanceKey;
   }
+
+  const normalizedFxRack = normalizeFxRack(fxRack, modules);
+  const fxRackOwnerKey = normalizedFxRack ? keyRegistry.getOrAssign(normalizedFxRack.ownerInstanceId) : 0;
+  const fxRackPayload = normalizedFxRack && fxRackOwnerKey > 0
+    ? { ownerInstanceId: normalizedFxRack.ownerInstanceId, ownerInstanceKey: fxRackOwnerKey, chassis: normalizedFxRack.chassis }
+    : null;
 
   // Resuelve un cable a indices del motor; null si una instancia o un puerto no existen.
   const resolved = (c) => {
@@ -145,5 +153,5 @@ export function buildSyncGraphPayload({
     }
   }
 
-  return { nodes, wires, params, textParams, macros, routing, audioInKey, audioOutKey, warnings };
+  return { nodes, wires, params, textParams, macros, routing, audioInKey, audioOutKey, warnings, fxRack: fxRackPayload };
 }

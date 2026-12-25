@@ -1,5 +1,7 @@
 import { openAxpImportConfirmModal } from '../ui/axpImportModal.mjs';
 import { detectDropFormat } from './rackDropHandler.mjs'; // unico sitio con el sniffing de formatos
+import { hasFxRackModule, isFxRackModuleId } from '../io/fxRackPatch.mjs';
+import { t } from '../i18n/abdmI18n.mjs';
 
 export const MODULE_IDS = [
   'adsr', 'ahd_delayed', 'allpass_cv', 'allpass_section', 'ana_kick', 'analog_overdrive', 'attenuverter', 'audio_in', 'audio_in_8', 'audio_out', 'audio_out_8', 'auto_pan', 'bandpass', 'bbd_delay_mn3207', 'bernoulli_gate', 'bitcrusher',
@@ -7,7 +9,7 @@ export const MODULE_IDS = [
   'brds_wavetables', 'burst_gate', 'buttercoef3', 'cabinet_dist', 'chaos_lfo', 'chord_gen', 'chorus', 'chorus_d', 'clds', 'clock_divider', 'clock_multiplier', 'clock_sync', 'combulator', 'comparator_logic', 'complex_mod', 'const_cv',
   'convolution', 'crossfader', 'cv_accumulator', 'cv_meter', 'cv_scenes', 'cv_wrap', 'cz_env8', 'decim_delay', 'delta', 'demux_8', 'drift_hub', 'drj_glide_fast', 'drj_multi_lfo', 'drj_sin_ph_b', 'drum_synth', 'dual_multi_wave',
   'dual_scope', 'ducking_delay', 'dwgs_osc', 'edrum_kick', 'enhancer', 'env_4l4t', 'env_ad', 'env_ahd', 'env_analog', 'env_follower', 'env_line2', 'euclidean_seq', 'expr_audio', 'fair_comp', 'fft_analyzer', 'fft_complex',
-  'fft_filter', 'filter_bank', 'flanger', 'freq_shifter', 'gate_and', 'gate_decoder', 'gate_delay', 'gate_or', 'gate_xor', 'graphic_eq', 'hd_env', 'highpass', 'hilbert', 'ifft_complex', 'impulse', 'juno_vcf',
+  'fft_filter', 'filter_bank', 'flanger', 'freq_shifter', 'fx_rack_io', 'gate_and', 'gate_decoder', 'gate_delay', 'gate_or', 'gate_xor', 'graphic_eq', 'hd_env', 'highpass', 'hilbert', 'ifft_complex', 'impulse', 'juno_vcf',
   'karplus_string', 'keyb_split', 'leaky_integrator', 'lfo', 'lfo_analog', 'lfo_sine', 'lfsr_burst', 'lfsr_seq', 'loop_env', 'low_pass_gate', 'macro_osc', 'master_limiter', 'math_ops', 'matrix_mixer_4x4', 'mi_beads', 'mi_blades',
   'mi_edges', 'mi_elements', 'mi_frames', 'mi_grids', 'mi_marbles', 'mi_peaks', 'mi_plaits', 'mi_ripples', 'mi_stages', 'mi_streams', 'mi_tides', 'mi_warps', 'midas_eq', 'midi_cv', 'midi_monitor', 'midi_out',
   'minmg_vco', 'mixer', 'mixer_8', 'mod_seq_16', 'morph_osc_3340', 'ms2000_ensemble', 'ms20_vcf', 'mseg', 'multi_tap_delay', 'multiladder', 'multimode_svf', 'mux8', 'mux_4', 'nimbus_granular', 'noise_gate', 'noise_gauss',
@@ -40,7 +42,7 @@ export const fetchJson = async (url) => {
   return res.json();
 };
 
-export const cloneState = (modules, cables, macros = {}, metadata = null) => ({
+export const cloneState = (modules, cables, macros = {}, metadata = null, fxRack = null) => ({
   ...(metadata ? { metadata: { ...metadata } } : {}),
   rack: { modules: modules.map((m) => ({ ...m, params: { ...(m.params ?? {}) } })) },
   cables: cables.map((c) => ({
@@ -49,7 +51,7 @@ export const cloneState = (modules, cables, macros = {}, metadata = null) => ({
     color: c.color ?? null,
     normalled: Boolean(c.normalled),
   })),
-  macros: Object.fromEntries(Object.entries(macros ?? {}).map(([k, v]) => [k, { ...v }])),
+  macros: Object.fromEntries(Object.entries(macros ?? {}).map(([k, v]) => [k, { ...v }])), ...(fxRack ? { fxRack: JSON.parse(JSON.stringify(fxRack)) } : {}),
 });
 
 export const nextInstanceId = (modules, base) => {
@@ -111,7 +113,7 @@ export const installInteractionGuards = ({ onOpenSettings, onToggleAudit, onPatc
   });
 };
 
-export const createModuleItemHandlers = ({ inst, spec, macroMap, toNorm, allModules, cableManager, portTypes, history, audioCtrl, buildRows, measureAvail, syncUi, setSuppressSync, onOpenMacroMenu, onKnobLiveUpdate }) => ({
+export const createModuleItemHandlers = ({ inst, spec, macroMap, toNorm, allModules, cableManager, portTypes, history, audioCtrl, buildRows, measureAvail, syncUi, setSuppressSync, onOpenMacroMenu, onKnobLiveUpdate, getFxRack, onRemoveModule }) => ({
   onParamChange: (pid, val, meta) => {
     const key = `${inst.instanceId}.${pid}`;
     if (meta?.phase === 'start') { history.beginGesture(key); return; }
@@ -130,41 +132,33 @@ export const createModuleItemHandlers = ({ inst, spec, macroMap, toNorm, allModu
         if (def && toNorm) audioCtrl.setMacroValue?.(i, toNorm(def, val));
       }
     }
-    history.push(cloneState(allModules, cableManager.cablesArray, macroMap), `param ${pid}`, { coalesceKey: meta?.phase === 'change' ? key : undefined, nowMs: Date.now() });
+    history.push(cloneState(allModules, cableManager.cablesArray, macroMap, null, getFxRack?.()), `param ${pid}`, { coalesceKey: meta?.phase === 'change' ? key : undefined, nowMs: Date.now() });
     syncUi();
   },
-  onTextParamChange: (pid, text) => { const value = String(text ?? '').slice(0, spec?.params?.[pid]?.maxLength ?? 1024); inst.textParams = { ...(inst.textParams ?? {}), [pid]: value }; audioCtrl.setTextParam(inst.instanceId, inst.moduleId, pid, value); history.push(cloneState(allModules, cableManager.cablesArray, macroMap), `texto ${pid}`, { nowMs: Date.now() }); },
+  onTextParamChange: (pid, text) => { const value = String(text ?? '').slice(0, spec?.params?.[pid]?.maxLength ?? 1024); inst.textParams = { ...(inst.textParams ?? {}), [pid]: value }; audioCtrl.setTextParam(inst.instanceId, inst.moduleId, pid, value); history.push(cloneState(allModules, cableManager.cablesArray, macroMap, null, getFxRack?.()), `texto ${pid}`, { nowMs: Date.now() }); },
   onParamContextMenu: (pid, _val, ev) => onOpenMacroMenu?.({ inst, spec, paramId: pid, ev }),
-  onRemove: () => {
-    const idx = allModules.findIndex((m) => m.instanceId === inst.instanceId);
-    if (idx < 0) return;
-    allModules.splice(idx, 1);
-    for (let i = 1; i <= 16; i++) {
-      if (macroMap?.[`macro_${i}`]?.instanceId === inst.instanceId) { delete macroMap[`macro_${i}`]; audioCtrl.assignMacro?.(i, '', '', '', -1); }
-    }
-    const kept = cableManager.cablesArray.filter((c) => c.from.instance !== inst.instanceId && c.to.instance !== inst.instanceId);
-    setSuppressSync?.(true);
-    cableManager.loadInitialState(kept, portTypes);
-    setSuppressSync?.(false);
-    history.push(cloneState(allModules, kept, macroMap), `borrar ${inst.instanceId}`, { nowMs: Date.now() });
-    buildRows(measureAvail());
-    audioCtrl.syncRack();
-  },
+  onRemove: () => onRemoveModule?.(inst.instanceId),
 });
 
-export const openAddModuleModal = ({ specsById, renderModulePaletteModal, allModules, registerPorts, cableManager, portTypes, history, buildRows, measureAvail, audioCtrl, insertAt = null }) => {
+export const openAddModuleModal = ({ specsById, renderModulePaletteModal, allModules, registerPorts, cableManager, portTypes, history, buildRows, measureAvail, audioCtrl, insertAt = null, getFxRack, onNotice }) => {
   let modal = null;
   modal = renderModulePaletteModal([...specsById.values()], {
     onClose: () => modal?.remove(),
     getSpecs: () => [...specsById.values()],
     onSelect: (spec) => {
       if (spec) {
+        // Un solo fx_rack_io por patch: el primero es el dueno del rack y se conserva.
+        if (isFxRackModuleId(spec.id) && hasFxRackModule(allModules)) {
+          onNotice?.(t('fxRack.singleOnly'), 'warning');
+          modal?.remove();
+          return;
+        }
         const inst = { instanceId: nextInstanceId(allModules, spec.id), moduleId: spec.id, skin: 'inherit', lockCustomSkin: false, params: {}, hp: spec.metadata.rack.hp ?? 8, pinned: false };
         // Insercion en hueco: el indice llega desde el rack; sin el, el modulo va al final.
         allModules.splice(Number.isInteger(insertAt) ? Math.max(0, Math.min(allModules.length, insertAt)) : allModules.length, 0, inst);
         registerPorts(inst);
         cableManager.portTypes = new Map(portTypes);
-        history.push(cloneState(allModules, cableManager.cablesArray), `agregar ${spec.id}`, { nowMs: Date.now() });
+        history.push(cloneState(allModules, cableManager.cablesArray, undefined, null, getFxRack?.()), `agregar ${spec.id}`, { nowMs: Date.now() });
         buildRows(measureAvail());
         audioCtrl.syncRack();
       }

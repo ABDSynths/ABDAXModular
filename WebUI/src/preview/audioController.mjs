@@ -71,7 +71,7 @@ export function createAudioController({ toggleBtn, panicBtn, statusEl, mountEl, 
   const syncRack = () => {
     if (state !== 'running' || !bridge.ready) return;
     const rack = getRackState();
-    const payload = buildSyncGraphPayload({ modules: rack.modules, cables: rack.cables, specsById: rack.specsById, keyRegistry, includeNormalled: true, macroMap: rack.macroMap, getNorm01: toNorm, routing: getAbdmRoutingState() });
+    const payload = buildSyncGraphPayload({ modules: rack.modules, cables: rack.cables, specsById: rack.specsById, keyRegistry, includeNormalled: true, macroMap: rack.macroMap, getNorm01: toNorm, routing: getAbdmRoutingState(), fxRack: rack.fxRack ?? null });
     bridge.syncGraph(payload);
     // Aviso con el primer cable descartado, sin repetirlo en cada sync.
     const detail = payload.warnings[0] ? syncWarningText(payload.warnings[0]) : '';

@@ -109,4 +109,5 @@ export const MODULE_NAMES = {
   poly_sum: 'Sumador Polifonico',
   poly_spread: 'Dispersion Polifonica',
   user_sampler: 'Sampler de Usuario',
+  fx_rack_io: 'ABD FX Rack I/O',
 };

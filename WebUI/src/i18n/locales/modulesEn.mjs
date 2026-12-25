@@ -109,4 +109,5 @@ export const MODULE_NAMES = {
   poly_sum: 'Poly Sum',
   poly_spread: 'Poly Spread',
   user_sampler: 'User Sampler',
+  fx_rack_io: 'ABD FX Rack I/O',
 };

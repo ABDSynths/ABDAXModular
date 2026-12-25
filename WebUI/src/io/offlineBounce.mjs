@@ -38,6 +38,22 @@ async function instantiateAbdm(binary, sampleRate) {
   return { wasm, get heapF32() { return heapF32; }, refresh };
 }
 
+const encodeUtf8 = (text) => {
+  const out = [];
+  for (let i = 0; i < text.length; i += 1) {
+    let cp = text.charCodeAt(i);
+    if (cp >= 0xd800 && cp <= 0xdbff && i + 1 < text.length) {
+      const lo = text.charCodeAt(i + 1);
+      if (lo >= 0xdc00 && lo <= 0xdfff) { cp = 0x10000 + ((cp - 0xd800) << 10) + (lo - 0xdc00); i += 1; }
+    }
+    if (cp < 0x80) out.push(cp);
+    else if (cp < 0x800) out.push(0xc0 | (cp >> 6), 0x80 | (cp & 0x3f));
+    else if (cp < 0x10000) out.push(0xe0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+    else out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+  }
+  return Uint8Array.from(out);
+};
+
 function syncGraph(wasm, payload) {
   wasm.abdm_reset_graph_builder?.();
   const keyByInstance = new Map();
@@ -48,6 +64,21 @@ function syncGraph(wasm, payload) {
   apply(payload.routing?.midiOutputs, (k, h, ch) => wasm.abdm_builder_set_midi_out_route?.(k, h, ch));
   wasm.abdm_builder_commit?.((payload.audioInKey || 0) >>> 0, (payload.audioOutKey || 0) >>> 0);
   for (const p of (payload.params || [])) wasm.abdm_set_param?.(p.instanceKey >>> 0, p.paramId >>> 0, Number(p.value ?? 0));
+  const fxRack = payload.fxRack;
+  const fxOwnerKey = (fxRack?.ownerInstanceKey >>> 0) || (fxRack?.ownerInstanceId ? (keyByInstance.get(fxRack.ownerInstanceId) ?? 0) : 0);
+  if (wasm.abdm_set_fxrack_chassis) {
+    if (!fxOwnerKey || !fxRack?.chassis || typeof fxRack.chassis !== 'object') wasm.abdm_set_fxrack_chassis(0, 0);
+    else {
+      const bytes = encodeUtf8(JSON.stringify(fxRack.chassis));
+      const ptr = wasm.malloc(bytes.length + 1);
+      if (ptr) {
+        const heap = new Uint8Array(wasm.memory.buffer, ptr, bytes.length + 1);
+        heap.set(bytes); heap[bytes.length] = 0;
+        wasm.abdm_set_fxrack_chassis(fxOwnerKey, ptr);
+        wasm.free?.(ptr);
+      }
+    }
+  }
 }
 
 /**
@@ -65,7 +96,7 @@ export async function renderPatchToWav({ patch, catalog, durationSec = 4, sample
     engine = await instantiate(binary, sr);
     const { wasm } = engine;
     inL = wasm.malloc(BLOCK * 4); inR = wasm.malloc(BLOCK * 4); outL = wasm.malloc(BLOCK * 4); outR = wasm.malloc(BLOCK * 4);
-    const payload = buildSyncGraphPayload({ modules: patch?.rack?.modules ?? [], cables: patch?.cables ?? [], specsById: catalog, keyRegistry: createInstanceKeyRegistry(), includeNormalled: true });
+    const payload = buildSyncGraphPayload({ modules: patch?.rack?.modules ?? [], cables: patch?.cables ?? [], specsById: catalog, keyRegistry: createInstanceKeyRegistry(), includeNormalled: true, fxRack: patch?.fxRack ?? null });
     syncGraph(wasm, payload);
     wasm.abdm_set_transport?.(Number(patch?.meta?.bpm ?? 120), 1);
     const events = [...(midiEvents || [])].sort((a, b) => (a.frame | 0) - (b.frame | 0));

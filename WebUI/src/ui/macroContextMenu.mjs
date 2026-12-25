@@ -56,7 +56,7 @@ export function applyMacroUpdatesToDom({ mountEl, allModules, updates }) {
   }
 }
 
-export function createMacroMenuHandler({ macroMap, toNorm, audioCtrl, history, allModules, cableManager, cloneState, buildRows, measureAvail, setNotice, onBeforeOpen }) {
+export function createMacroMenuHandler({ macroMap, toNorm, audioCtrl, history, allModules, cableManager, cloneState, buildRows, measureAvail, setNotice, onBeforeOpen, getFxRack }) {
   return ({ inst, spec, paramId, ev }) => {
     onBeforeOpen?.();
     return openMacroContextMenu({
@@ -66,13 +66,13 @@ export function createMacroMenuHandler({ macroMap, toNorm, audioCtrl, history, a
         setMacroSlot(macroMap, n, inst.instanceId, paramId);
         const def = spec.params[paramId];
         audioCtrl.assignMacro(n, inst.instanceId, inst.moduleId, paramId, def ? toNorm(def, inst.params[paramId] ?? def.default) : -1);
-        history.push(cloneState(allModules, cableManager.cablesArray, macroMap), `macro ${n}`, { nowMs: Date.now() });
+        history.push(cloneState(allModules, cableManager.cablesArray, macroMap, null, getFxRack?.()), `macro ${n}`, { nowMs: Date.now() });
         buildRows(measureAvail());
         setNotice(t('macros.assignedToast', { label: paramLabel(spec.params[paramId]?.label || paramId), n }));
       },
       onUnassign: (n) => {
         delete macroMap[`macro_${n}`]; audioCtrl.assignMacro(n, '', '', '', -1);
-        history.push(cloneState(allModules, cableManager.cablesArray, macroMap), `unmacro ${n}`, { nowMs: Date.now() });
+        history.push(cloneState(allModules, cableManager.cablesArray, macroMap, null, getFxRack?.()), `unmacro ${n}`, { nowMs: Date.now() });
         buildRows(measureAvail());
         setNotice(t('macros.unassignedToast', { n }));
       },

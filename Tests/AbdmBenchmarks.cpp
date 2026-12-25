@@ -1,11 +1,13 @@
 #include "Core/CompiledGraph.h"
 #include "Core/GraphEngine.h"
 #include "Modules/Wave1Modules.h"
+#include "Modules/FxRackIoModule.h"
 #include "Modules/Wave28MutableModules.h"
 #include "Modules/Wave33MutableModules.h"
 #include "Modules/CldsModule.h"
 #include "Modules/Wave39PortableModules.h"
 
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <chrono>
@@ -1727,6 +1729,185 @@ void wave28PerformanceProbe()
         }
     }
 }
+
+// CPU del rack FX: Loop con 8 bahias activas y Multibus con 4 buses.
+// Mide el modulo real (fx_rack_io) en subbloques de kSubBlockSize a 48 kHz.
+void fxRackCpuProbe()
+{
+    using namespace abd::axmod;
+    using namespace abd::axmod::dsp;
+    pinBenchmarkThread();
+    constexpr std::uint32_t kBlock = static_cast<std::uint32_t>(kSubBlockSize);
+    constexpr int kWarmupBlocks = 512;
+    constexpr int kBlocks = 4000;
+    constexpr int kRepeats = 15;
+    constexpr int kInputBlocks = 16;
+    const double audioMs = static_cast<double>(kBlocks) * static_cast<double>(kBlock) / 48000.0 * 1000.0;
+
+    // activeSlots: bahias con Zita activa. bypassedSlots: siguientes bahias con Zita en bypass.
+    // topology: 0 Parallel, 1 Cascade, 2 Hybrid, 3 Serial, 4 ParallelPairs (solo Loop).
+    struct Rig
+    {
+        decltype(createWave1Module(spec::ModuleId::fx_rack_io)) base;
+        FxRackIoModule* mod = nullptr;
+    };
+
+    const auto makeRig = [&](int mode, int topology, int activeSlots, int bypassedSlots, bool bypassAll) -> Rig
+    {
+        Rig rig;
+        rig.base = createWave1Module(spec::ModuleId::fx_rack_io);
+        rig.mod = dynamic_cast<FxRackIoModule*>(rig.base.get());
+        if (!rig.mod) return rig;
+        auto* mod = rig.mod;
+        mod->prepare(48000.0, kBlock);
+        mod->setParam(spec::ParamId::fx_rack_io_mode, mode == 0 ? 0.0f : 1.0f);
+        mod->setParam(spec::ParamId::fx_rack_io_dry, 1.0f);
+        mod->setParam(spec::ParamId::fx_rack_io_send_1, 1.0f);
+        mod->setParam(spec::ParamId::fx_rack_io_send_2, 1.0f);
+        mod->setParam(spec::ParamId::fx_rack_io_send_3, 1.0f);
+        mod->setParam(spec::ParamId::fx_rack_io_send_4, 1.0f);
+        mod->setParam(spec::ParamId::fx_rack_io_return_1, 1.0f);
+        mod->setParam(spec::ParamId::fx_rack_io_return_2, 1.0f);
+        mod->setParam(spec::ParamId::fx_rack_io_return_3, 1.0f);
+        mod->setParam(spec::ParamId::fx_rack_io_return_4, 1.0f);
+        mod->setParam(spec::ParamId::fx_rack_io_bypass, 0.0f);
+
+        auto& chassis = mod->chassis();
+        chassis.setTopologyInt(topology);
+        chassis.setLimiterEnabled(true);
+        chassis.setLimiterCeilingDb(-0.3f);
+        int loaded = activeSlots + bypassedSlots;
+        if (loaded > 8) loaded = 8;
+        for (int i = 0; i < loaded; ++i)
+        {
+            chassis.setSlotEngine(i, abd::dsp::PolymorphicFxEngine::ZitaReverb);
+            chassis.setSlotParams(i, 0.55f, 0.45f, 1.0f);
+            if ((bypassAll && i < activeSlots) || (!bypassAll && i >= activeSlots)) chassis.setSlotBypass(i, true);
+        }
+        mod->reset();
+        return rig;
+    };
+
+    const auto makeInputs = [&]()
+    {
+        std::array<std::array<PortBus, 6>, kInputBlocks> inputs{};
+        for (int b = 0; b < kInputBlocks; ++b)
+        {
+            for (int p = 0; p < 6; ++p)
+            {
+                inputs[static_cast<std::size_t>(b)][static_cast<std::size_t>(p)].activeChannels = 1;
+                for (int i = 0; i < static_cast<int>(kBlock); ++i)
+                {
+                    const double ts = static_cast<double>(b) * kBlock + static_cast<double>(i);
+                    const double hz = (p < 2) ? 220.0 : 330.0 + 110.0 * (p - 2);
+                    inputs[static_cast<std::size_t>(b)][static_cast<std::size_t>(p)].data[0][i]
+                        = 0.2f * static_cast<float>(std::sin(6.283185307179586 * hz * ts / 48000.0 + p));
+                }
+            }
+        }
+        return inputs;
+    };
+
+    const auto measureOnce = [&](FxRackIoModule* mod, const auto& inputs, std::array<PortBus, 10>& outputs, const ProcessContext& ctx) -> double
+    {
+        mod->reset();
+        for (int b = 0; b < kWarmupBlocks; ++b)
+            mod->process(ctx, inputs[static_cast<std::size_t>(b % kInputBlocks)].data(), outputs.data());
+        const auto t0 = std::chrono::steady_clock::now();
+        for (int b = 0; b < kBlocks; ++b)
+            mod->process(ctx, inputs[static_cast<std::size_t>(b % kInputBlocks)].data(), outputs.data());
+        const auto t1 = std::chrono::steady_clock::now();
+        return std::chrono::duration<double, std::milli>(t1 - t0).count();
+    };
+
+    const char* topoNames[] = { "parallel", "cascade", "hybrid", "serial", "parallel_pairs" };
+
+    const auto printResult = [&](const char* name, const char* topologyName, int activeLabel, int bypassedLabel,
+                                 const std::array<double, kRepeats>& times)
+    {
+        const double bestMs = *std::min_element(times.begin(), times.end());
+        std::array<double, kRepeats> sorted = times;
+        std::sort(sorted.begin(), sorted.end());
+        const double medianMs = sorted[kRepeats / 2];
+        const double medianCpuPct = medianMs / audioMs * 100.0;
+        const double cpuPct = bestMs / audioMs * 100.0;
+        std::cout << "FXRACK_CPU mode=" << name
+                  << " topology=" << topologyName
+                  << " activeSlots=" << activeLabel
+                  << " bypassedSlots=" << bypassedLabel
+                  << " engine=zita_reverb"
+                  << " sampleRate=48000 blockSamples=" << kBlock
+                  << " wallMs=" << bestMs << " audioMs=" << audioMs
+                  << " cpuPct=" << cpuPct << " xRealtime=" << (audioMs / bestMs)
+                  << " repeats=" << kRepeats << " medianMs=" << medianMs
+                  << " medianCpuPct=" << medianCpuPct << "\n";
+    };
+
+    struct Config
+    {
+        const char* name;
+        int mode;
+        int topology;
+        int activeSlots;
+        int bypassedSlots;
+        bool bypassAll;
+    };
+
+    // Todas las configuraciones de un grupo se miden intercaladas dentro de cada repeticion
+    // (orden rotado) para cancelar la deriva de carga y frecuencia de la CPU entre mediciones.
+    const auto runInterleaved = [&](const std::vector<Config>& configs)
+    {
+        const int count = static_cast<int>(configs.size());
+        if (count <= 0) return;
+        std::vector<Rig> rigs(static_cast<std::size_t>(count));
+        for (int i = 0; i < count; ++i)
+        {
+            const Config& c = configs[static_cast<std::size_t>(i)];
+            rigs[static_cast<std::size_t>(i)] = makeRig(c.mode, c.topology, c.activeSlots, c.bypassedSlots, c.bypassAll);
+            if (!rigs[static_cast<std::size_t>(i)].mod) return;
+        }
+        const auto inputs = makeInputs();
+        std::array<PortBus, 10> outputs{};
+        ProcessContext ctx{};
+        ctx.sampleRate = 48000.0;
+        ctx.numSamples = kBlock;
+        std::vector<std::array<double, kRepeats>> times(static_cast<std::size_t>(count));
+        for (int repeat = 0; repeat < kRepeats; ++repeat)
+        {
+            for (int step = 0; step < count; ++step)
+            {
+                const int idx = (repeat + step) % count;
+                times[static_cast<std::size_t>(idx)][static_cast<std::size_t>(repeat)]
+                    = measureOnce(rigs[static_cast<std::size_t>(idx)].mod, inputs, outputs, ctx);
+            }
+        }
+        for (int i = 0; i < count; ++i)
+        {
+            const Config& c = configs[static_cast<std::size_t>(i)];
+            int loaded = c.activeSlots + c.bypassedSlots;
+            if (loaded > 8) loaded = 8;
+            const int activeLabel = c.bypassAll ? 0 : c.activeSlots;
+            const int bypassedLabel = c.bypassAll ? loaded : (loaded > c.activeSlots ? loaded - c.activeSlots : 0);
+            const int clamped = c.topology < 0 ? 0 : (c.topology > 4 ? 4 : c.topology);
+            printResult(c.name, topoNames[clamped], activeLabel, bypassedLabel, times[static_cast<std::size_t>(i)]);
+        }
+    };
+
+    // Loop con 8 bahias activas en las cinco topologias, intercaladas por repeticion.
+    runInterleaved({
+        { "loop", 0, 0, 8, 0, false }, { "loop", 0, 1, 8, 0, false }, { "loop", 0, 2, 8, 0, false },
+        { "loop", 0, 3, 8, 0, false }, { "loop", 0, 4, 8, 0, false },
+    });
+    // Resto de configuraciones de la sonda, intercaladas en un solo grupo:
+    // Loop 4 y 2 activas, vacio, 8 en bypass y 2 activas + 2 en bypass;
+    // Multibus 4 y 2 activas, vacio, 4 en bypass y 2 activas + 2 en bypass.
+    runInterleaved({
+        { "loop", 0, 3, 4, 0, false }, { "loop", 0, 3, 2, 0, false },
+        { "loop", 0, 3, 0, 0, false }, { "loop", 0, 3, 8, 0, true }, { "loop", 0, 3, 2, 2, false },
+        { "multibus", 1, 3, 4, 0, false }, { "multibus", 1, 3, 2, 0, false },
+        { "multibus", 1, 3, 0, 0, false }, { "multibus", 1, 3, 4, 0, true }, { "multibus", 1, 3, 2, 2, false },
+    });
+}
 } // namespace
 
 int main()
@@ -1761,6 +1942,7 @@ int main()
     plaitsChordLimitProbe();
     plaitsResampleCostProbe();
     wave28PerformanceProbe();
+    fxRackCpuProbe();
 
     auto midi = std::dynamic_pointer_cast<MidiCvModule>(createWave1Module(spec::ModuleId::midi_cv));
     auto vco = createWave1Module(spec::ModuleId::vco);

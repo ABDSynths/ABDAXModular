@@ -5,84 +5,9 @@
  */
 import { t } from '../i18n/abdmI18n.mjs';
 import { importPchFile } from './pchImportFlow.mjs';
+import { detectDropFormat, mergeRackAppend, createPatchLoader } from './fileDropHelpers.mjs';
 
-// Formato de un fichero: manda la extension y, si no la hay, el contenido.
-export function detectDropFormat(name, text = '') {
-  const lower = String(name ?? '').toLowerCase();
-  if (lower.endsWith('.abdmodbank')) return 'bank';
-  if (lower.endsWith('.abdmod')) return 'abdmod';
-  if (lower.endsWith('.axp') || lower.endsWith('.axs')) return 'axp';
-  if (lower.endsWith('.pd')) return 'pd';
-  if (lower.endsWith('.pch')) return 'pch';
-  const head = String(text ?? '').slice(0, 4000);
-  if (/^\s*#N\s+canvas\b/i.test(head)) return 'pd';
-  if (/\[ModuleDump\]/i.test(head)) return 'pch';
-  if (/^\s*<(patch|axolotl)/i.test(head)) return 'axp';
-  if (/"format"\s*:\s*"abdmodbank"/.test(head)) return 'bank';
-  if (/"format"\s*:\s*"abdmod"/.test(head)) return 'abdmod';
-  return '';
-}
-
-/**
- * Suma un patch al estado actual: instancias renombradas sin colision (m_vco -> m_vco_2) y cables
- * reetiquetados hacia las instancias nuevas. Metadata y macros del rack actual se conservan.
- */
-export function mergeRackAppend(current, incoming) {
-  const used = new Set((current?.rack?.modules ?? []).map((m) => m.instanceId));
-  const remap = new Map();
-  const modules = (incoming?.rack?.modules ?? []).map((m) => {
-    const base = String(m.instanceId ?? m.moduleId);
-    let id = base;
-    if (used.has(id)) {
-      let n = 2;
-      while (used.has(`${base}_${n}`)) n += 1;
-      id = `${base}_${n}`;
-    }
-    used.add(id);
-    remap.set(base, id);
-    return { ...m, instanceId: id };
-  });
-  const taken = new Set((current?.cables ?? []).map((c) => c.id));
-  const cables = (incoming?.cables ?? []).map((cable, index) => {
-    let id = `ca${index + 1}`;
-    while (taken.has(id)) id = `${id}x`;
-    taken.add(id);
-    const move = (end) => ({ ...end, instance: remap.get(end?.instance) ?? end?.instance });
-    return { ...cable, id, from: move(cable.from), to: move(cable.to) };
-  });
-  return {
-    ...(current ?? {}),
-    rack: { ...(current?.rack ?? {}), modules: [...(current?.rack?.modules ?? []), ...modules] },
-    cables: [...(current?.cables ?? []), ...cables],
-  };
-}
-
-/** Carga un patch validado: aplica (o suma, con mode append), apila en el historial y avisa. */
-export function createPatchLoader({ parse, specsById, applySnapshot, history, snapshot, notices, onLoaded } = {}) {
-  return (rawText, opts = {}) => {
-    const res = parse(rawText, specsById);
-    if (!res.ok) {
-      // El drop pasa `report:false`: el pipeline avisa con el nombre del fichero y no dos veces.
-      if (opts.report !== false) notices?.reportLoadFailure(opts.fileName ?? 'patch', res.errors ?? []);
-      return res;
-    }
-    const fileName = opts.fileName ?? res.patch?.metadata?.name ?? 'patch';
-    if (opts.mode === 'append' && typeof applySnapshot === 'function' && typeof snapshot === 'function') {
-      applySnapshot(mergeRackAppend(snapshot(), res.patch));
-      history?.push?.(snapshot(), `append ${fileName}`, { nowMs: Date.now() });
-      onLoaded?.(res.patch, fileName, 'append');
-      return res;
-    }
-    applySnapshot(res.patch);
-    const surfaces = globalThis.window?.__abdmSurfaces;
-    for (const [k, s] of Object.entries(res.patch.surfaces || {})) surfaces?.[k]?.importState?.(s);
-    if (!res.patch.surfaces?.deck) surfaces?.deck?.importState?.(null);
-    // Un drop/abrir es reversible: se apila en vez de reiniciar la linea base del historial.
-    history?.push?.(snapshot(), `drop ${fileName}`, { nowMs: Date.now() });
-    onLoaded?.(res.patch, fileName);
-    return res;
-  };
-}
+export { detectDropFormat, mergeRackAppend, createPatchLoader };
 
 const loadImportModal = async () => (await import('../ui/axpImportModal.mjs')).openAxpImportConfirmModal;
 const loadBankModal = async () => (await import('../ui/bankManagerModal.mjs')).openBankManagerModal;

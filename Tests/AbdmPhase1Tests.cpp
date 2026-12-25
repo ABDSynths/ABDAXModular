@@ -21,6 +21,7 @@
 #include "Modules/Wave28MutableModules.h"
 #include "Modules/Wave36FftModules.h"
 #include "Modules/Wave37PdDspModules.h"
+#include "Modules/FxRackIoModule.h"
 #include "stmlib/utils/random.h"
 
 #include <algorithm>
@@ -6884,6 +6885,247 @@ void testAudioIo8Multichannel()
     check(std::abs(outBuf[1][8] - 1.0f * refWave) < 0.05f, "audio_out_8 stereo folddown R");
 }
 
+void testFxRackIoModule()
+{
+    auto modulePtr = createWave1Module(spec::ModuleId::fx_rack_io);
+    check(modulePtr != nullptr, "fx_rack_io factory must create a module");
+    check(modulePtr->id() == spec::ModuleId::fx_rack_io, "fx_rack_io id");
+    auto* mod = dynamic_cast<FxRackIoModule*>(modulePtr.get());
+    check(mod != nullptr, "fx_rack_io must be FxRackIoModule");
+
+    constexpr int kN = 16;
+    ProcessContext ctx{48000.0, static_cast<std::uint32_t>(kN), 120.0, false, nullptr};
+    mod->prepare(48000.0, static_cast<std::uint32_t>(kN));
+    mod->setParam(spec::ParamId::fx_rack_io_mode, 0.0f);
+    mod->setParam(spec::ParamId::fx_rack_io_dry, 1.0f);
+    mod->setParam(spec::ParamId::fx_rack_io_send_1, 1.0f);
+    mod->setParam(spec::ParamId::fx_rack_io_send_2, 1.0f);
+    mod->setParam(spec::ParamId::fx_rack_io_send_3, 1.0f);
+    mod->setParam(spec::ParamId::fx_rack_io_send_4, 1.0f);
+    mod->setParam(spec::ParamId::fx_rack_io_return_1, 1.0f);
+    mod->setParam(spec::ParamId::fx_rack_io_return_2, 1.0f);
+    mod->setParam(spec::ParamId::fx_rack_io_return_3, 1.0f);
+    mod->setParam(spec::ParamId::fx_rack_io_return_4, 1.0f);
+    mod->setParam(spec::ParamId::fx_rack_io_bypass, 0.0f);
+
+    PortBus in[6]{};
+    PortBus out[10]{};
+    for (auto& bus : in) bus.activeChannels = 1;
+    for (auto& bus : out) bus.activeChannels = 1;
+
+    auto fillInputs = [&](int phase) {
+        for (int i = 0; i < kN; ++i)
+        {
+            const float x = static_cast<float>(phase + i);
+            in[0].data[0][i] = 0.20f * std::sin(0.11f * x) + 0.05f;
+            in[1].data[0][i] = 0.18f * std::cos(0.07f * x) - 0.04f;
+            for (int b = 0; b < 4; ++b)
+                in[2 + b].data[0][i] = 0.08f * static_cast<float>(b + 1) * std::sin(0.05f * x + static_cast<float>(b));
+        }
+    };
+
+    // Loop: processStereo del chasis.
+    {
+        auto& chassis = mod->chassis();
+        abd::dsp::PolymorphicFxChassis ref;
+        for (auto* c : {&chassis, &ref})
+        {
+            c->prepare(48000.0);
+            c->setSlotEngine(0, abd::dsp::PolymorphicFxEngine::Saturation);
+            c->setSlotParams(0, 0.85f, 0.5f, 1.0f);
+        }
+        mod->reset();
+        ref.reset();
+        fillInputs(0);
+        std::array<float, kN> refL{};
+        std::array<float, kN> refR{};
+        for (int i = 0; i < kN; ++i)
+        {
+            refL[static_cast<std::size_t>(i)] = in[0].data[0][i];
+            refR[static_cast<std::size_t>(i)] = in[1].data[0][i];
+        }
+        const auto dryL = refL;
+        const auto dryR = refR;
+        ref.processStereo(refL.data(), refR.data(), kN);
+        mod->process(ctx, in, out);
+        bool changed = false;
+        for (int i = 0; i < kN; ++i)
+        {
+            check(std::abs(out[0].data[0][i] - refL[i]) < 1e-6f, "fx_rack_io Loop L must match chassis processStereo");
+            check(std::abs(out[1].data[0][i] - refR[i]) < 1e-6f, "fx_rack_io Loop R must match chassis processStereo");
+            if (std::abs(refL[i] - dryL[i]) > 1e-5f || std::abs(refR[i] - dryR[i]) > 1e-5f) changed = true;
+        }
+        check(changed, "fx_rack_io Loop must process the active slot");
+        for (int p = 2; p < 10; ++p)
+            for (int i = 0; i < kN; ++i)
+                check(out[p].data[0][i] == 0.0f, "fx_rack_io Loop must leave return outputs silent");
+    }
+
+    // Multibus: processMultiBus del chasis.
+    {
+        auto& chassis = mod->chassis();
+        abd::dsp::PolymorphicFxChassis ref;
+        for (auto* c : {&chassis, &ref})
+        {
+            c->prepare(48000.0);
+            c->setSlotEngine(0, abd::dsp::PolymorphicFxEngine::Saturation);
+            c->setSlotParams(0, 0.6f, 0.5f, 1.0f);
+            c->setSlotEngine(1, abd::dsp::PolymorphicFxEngine::Saturation);
+            c->setSlotParams(1, 0.9f, 0.3f, 1.0f);
+        }
+        mod->setParam(spec::ParamId::fx_rack_io_mode, 1.0f);
+        mod->setParam(spec::ParamId::fx_rack_io_dry, 0.5f);
+        mod->setParam(spec::ParamId::fx_rack_io_send_1, 0.25f);
+        mod->setParam(spec::ParamId::fx_rack_io_send_2, 0.75f);
+        mod->setParam(spec::ParamId::fx_rack_io_send_3, 1.0f);
+        mod->setParam(spec::ParamId::fx_rack_io_send_4, 0.5f);
+        mod->setParam(spec::ParamId::fx_rack_io_return_1, 0.5f);
+        mod->setParam(spec::ParamId::fx_rack_io_return_2, 0.25f);
+        mod->setParam(spec::ParamId::fx_rack_io_return_3, 1.0f);
+        mod->setParam(spec::ParamId::fx_rack_io_return_4, 0.75f);
+        mod->setParam(spec::ParamId::fx_rack_io_bypass, 0.0f);
+        mod->reset();
+        ref.reset();
+        fillInputs(17);
+
+        std::array<float, kN> inL{};
+        std::array<float, kN> inR{};
+        for (int i = 0; i < kN; ++i)
+        {
+            inL[static_cast<std::size_t>(i)] = in[0].data[0][i];
+            inR[static_cast<std::size_t>(i)] = in[1].data[0][i];
+        }
+        const float* sendIn[4] = { in[2].data[0], in[3].data[0], in[4].data[0], in[5].data[0] };
+        std::array<std::array<float, kN>, 4> refRetL{};
+        std::array<std::array<float, kN>, 4> refRetR{};
+        float* retL[4] = { refRetL[0].data(), refRetL[1].data(), refRetL[2].data(), refRetL[3].data() };
+        float* retR[4] = { refRetR[0].data(), refRetR[1].data(), refRetR[2].data(), refRetR[3].data() };
+        std::array<float, kN> refOutL{};
+        std::array<float, kN> refOutR{};
+        abd::dsp::PolymorphicFxChassis::MultiBusParams params{};
+        params.dry = 0.5f;
+        params.send[0] = 0.25f;
+        params.send[1] = 0.75f;
+        params.send[2] = 1.0f;
+        params.send[3] = 0.5f;
+        params.ret[0] = 0.5f;
+        params.ret[1] = 0.25f;
+        params.ret[2] = 1.0f;
+        params.ret[3] = 0.75f;
+        ref.processMultiBus(inL.data(), inR.data(), sendIn, retL, retR, refOutL.data(), refOutR.data(), params, kN);
+        mod->process(ctx, in, out);
+        for (int i = 0; i < kN; ++i)
+        {
+            const auto u = static_cast<std::size_t>(i);
+            check(std::abs(out[0].data[0][u] - refOutL[u]) < 1e-6f, "fx_rack_io Multibus L must match chassis processMultiBus");
+            check(std::abs(out[1].data[0][u] - refOutR[u]) < 1e-6f, "fx_rack_io Multibus R must match chassis processMultiBus");
+            for (int b = 0; b < 4; ++b)
+            {
+                check(std::abs(out[2 + b * 2].data[0][u] - refRetL[static_cast<std::size_t>(b)][u]) < 1e-6f,
+                      "fx_rack_io Multibus return L must match chassis processMultiBus");
+                check(std::abs(out[3 + b * 2].data[0][u] - refRetR[static_cast<std::size_t>(b)][u]) < 1e-6f,
+                      "fx_rack_io Multibus return R must match chassis processMultiBus");
+            }
+        }
+        bool bus2Signal = false;
+        bool bus3Silent = true;
+        bool bus4Silent = true;
+        for (int i = 0; i < kN; ++i)
+        {
+            const auto u = static_cast<std::size_t>(i);
+            if (std::abs(out[4].data[0][u]) > 1e-5f || std::abs(out[5].data[0][u]) > 1e-5f) bus2Signal = true;
+            for (int p = 6; p < 8; ++p)
+                if (out[p].data[0][u] != 0.0f) bus3Silent = false;
+            for (int p = 8; p < 10; ++p)
+                if (out[p].data[0][u] != 0.0f) bus4Silent = false;
+        }
+        check(bus2Signal, "fx_rack_io Multibus bus 2 must return signal");
+        check(bus3Silent && bus4Silent, "fx_rack_io Multibus empty buses must return silence");
+    }
+
+    // Bypass: Loop pasa la entrada directa; Multibus pasa solo el dry.
+    {
+        mod->setParam(spec::ParamId::fx_rack_io_bypass, 1.0f);
+        mod->setParam(spec::ParamId::fx_rack_io_mode, 0.0f);
+        mod->setParam(spec::ParamId::fx_rack_io_dry, 0.5f);
+        fillInputs(33);
+        for (auto& bus : out)
+            for (auto& row : bus.data)
+                for (float& v : row) v = 1.0f;
+        mod->process(ctx, in, out);
+        for (int i = 0; i < kN; ++i)
+        {
+            check(std::abs(out[0].data[0][i] - in[0].data[0][i]) < 1e-7f, "fx_rack_io Loop bypass must pass in_l");
+            check(std::abs(out[1].data[0][i] - in[1].data[0][i]) < 1e-7f, "fx_rack_io Loop bypass must pass in_r");
+        }
+        for (int p = 2; p < 10; ++p)
+            for (int i = 0; i < kN; ++i)
+                check(out[p].data[0][i] == 0.0f, "fx_rack_io Loop bypass must leave returns silent");
+
+        mod->setParam(spec::ParamId::fx_rack_io_mode, 1.0f);
+        mod->process(ctx, in, out);
+        for (int i = 0; i < kN; ++i)
+        {
+            check(std::abs(out[0].data[0][i] - in[0].data[0][i] * 0.5f) < 1e-7f, "fx_rack_io Multibus bypass must pass dry L");
+            check(std::abs(out[1].data[0][i] - in[1].data[0][i] * 0.5f) < 1e-7f, "fx_rack_io Multibus bypass must pass dry R");
+        }
+        for (int p = 2; p < 10; ++p)
+            for (int i = 0; i < kN; ++i)
+                check(out[p].data[0][i] == 0.0f, "fx_rack_io Multibus bypass must leave returns silent");
+    }
+}
+
+void testModularSessionFxRackChassis()
+{
+    ModularSession session;
+    session.prepare(48000.0, 64);
+    const std::vector<std::pair<std::uint32_t, spec::ModuleId>> modules{
+        {1, spec::ModuleId::audio_in},
+        {2, spec::ModuleId::fx_rack_io},
+        {3, spec::ModuleId::audio_out},
+    };
+    const std::vector<GraphWireSpec> wires{
+        {1, 0, 2, 0, false}, {1, 1, 2, 1, false},
+        {2, 0, 3, 0, false}, {2, 1, 3, 1, false},
+    };
+    const std::vector<SessionParamInit> params{
+        {2, spec::ParamId::fx_rack_io_mode, 0.0f},
+        {2, spec::ParamId::fx_rack_io_bypass, 0.0f},
+        {2, spec::ParamId::fx_rack_io_dry, 1.0f},
+    };
+    check(session.applyGraph(modules, wires, params, 1, 3), "fxRack chassis graph must build");
+    std::array<float, 64> inL{}, inR{}, outL{}, outR{}, baseL{};
+    for (std::size_t i = 0; i < inL.size(); ++i)
+        inL[i] = inR[i] = 0.5f * std::sin(6.2831853f * 220.0f * static_cast<float>(i) / 48000.0f);
+    auto render = [&]() {
+        outL.fill(0.0f); outR.fill(0.0f);
+        session.beginAudioCallback();
+        session.processBlock(inL.data(), inR.data(), outL.data(), outR.data(), 64);
+        session.endAudioCallback();
+    };
+    render();
+    baseL = outL;
+    const char* chassisWithSpaces =
+        "{\"topology\": 3, \"slotCount\": 8, \"limiterEnabled\": true, \"limiterCeilingDb\": -0.2, \"slots\": ["
+        "{\"idx\": 0, \"engine\": 5, \"algoId\": \"tape_sat\", \"name\": \"\", \"bypass\": 0, \"duck\": 0, "
+        "\"duckAmt\": 0.6, \"chain\": -1, \"mix\": 1, \"p1\": 0.85, \"p2\": 0.5, \"p3\": 0.5, \"p4\": 0.8, "
+        "\"p5\": 0.5, \"p6\": 0.5, \"p7\": 0.5, \"p8\": 0.5, \"p9\": 0.5, \"p10\": 0.5, \"p11\": 0.5, "
+        "\"p12\": 0.5, \"mode\": 0, \"preset\": 0}]}";
+    check(session.setFxRackChassis(2, chassisWithSpaces), "fxRack chassis with spaced JSON must apply");
+    render();
+    float maxDiff = 0.0f;
+    for (std::size_t i = 0; i < 64; ++i) maxDiff = std::max(maxDiff, std::abs(outL[i] - baseL[i]));
+    check(maxDiff > 1e-4f, "fxRack chassis must change the fx_rack_io sound");
+    check(session.setFxRackChassis(2, chassisWithSpaces), "same fxRack chassis must be accepted again");
+    session.clearFxRackChassis();
+    session.reset();
+    render();
+    float clearDiff = 0.0f;
+    for (std::size_t i = 0; i < 64; ++i) clearDiff = std::max(clearDiff, std::abs(outL[i] - baseL[i]));
+    check(clearDiff < 1e-5f, "clearing fxRack chassis must restore the empty chassis");
+    check(!session.setFxRackChassis(99, chassisWithSpaces), "fxRack chassis for unknown owner must fail");
+}
+
 int main()
 {
     try
@@ -6986,6 +7228,8 @@ int main()
         }
         testSignalProbe();
         testAudioIo8Multichannel();
+        testFxRackIoModule();
+        testModularSessionFxRackChassis();
         testWave36FftModules();
         testWave37PdDspModules();
         // rngs/tiar/drj portable smoke

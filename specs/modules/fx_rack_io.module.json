@@ -1,0 +1,753 @@
+{
+  "schemaVersion": "1.0",
+  "id": "fx_rack_io",
+  "metadata": {
+    "name": "ABD FX Rack I/O",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Interconexión con el rack FX externo de 8 bahías. Modo Loop (estéreo) o Multibus (4 envíos y retornos). No procesa efectos por su cuenta, sin CV y solo en escritorio.",
+    "tags": [
+      "fx",
+      "rack",
+      "io",
+      "loop",
+      "multibus",
+      "audio",
+      "effects",
+      "desktop"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 16
+    }
+  },
+  "params": {
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 1,
+      "choices": [
+        {
+          "label": "Loop",
+          "value": 0
+        },
+        {
+          "label": "Multibus",
+          "value": 1
+        }
+      ]
+    },
+    "dry": {
+      "label": "Dry",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "send_1": {
+      "label": "Send 1",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "send_2": {
+      "label": "Send 2",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "send_3": {
+      "label": "Send 3",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "send_4": {
+      "label": "Send 4",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "return_1": {
+      "label": "Return 1",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "return_2": {
+      "label": "Return 2",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "return_3": {
+      "label": "Return 3",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "return_4": {
+      "label": "Return 4",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    },
+    "bypass": {
+      "label": "Bypass",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 1,
+      "choices": [
+        {
+          "label": "Off",
+          "value": 0
+        },
+        {
+          "label": "On",
+          "value": 1
+        }
+      ]
+    }
+  },
+  "ports": [
+    {
+      "id": "in_l",
+      "label": "IN L",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_r",
+      "label": "IN R",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out_l",
+      "label": "OUT L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "OUT R",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "send_1",
+      "label": "SEND 1",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "send_2",
+      "label": "SEND 2",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "send_3",
+      "label": "SEND 3",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "send_4",
+      "label": "SEND 4",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "ret_1l",
+      "label": "RET 1L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "ret_1r",
+      "label": "RET 1R",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "ret_2l",
+      "label": "RET 2L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "ret_2r",
+      "label": "RET 2R",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "ret_3l",
+      "label": "RET 3L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "ret_3r",
+      "label": "RET 3R",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "ret_4l",
+      "label": "RET 4L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "ret_4r",
+      "label": "RET 4R",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  },
+  "ui": {
+    "skin": "industrial",
+    "plate": {
+      "texture": "brushed",
+      "knobStyle": "moog",
+      "ticks": false,
+      "rails": false,
+      "screws": 4
+    },
+    "layout": {
+      "gridSnap": 5,
+      "containers": [
+        {
+          "id": "ctrl_sec",
+          "label": "RACK CONTROL",
+          "pos": {
+            "x": 10,
+            "y": 40
+          },
+          "size": {
+            "w": 220,
+            "h": 150
+          },
+          "variant": "section"
+        },
+        {
+          "id": "jacks_sec",
+          "label": "PATCH",
+          "pos": {
+            "x": 10,
+            "y": 195
+          },
+          "size": {
+            "w": 220,
+            "h": 165
+          },
+          "variant": "section"
+        }
+      ]
+    },
+    "controls": [
+      {
+        "id": "mode_display",
+        "bind": "mode",
+        "pos": {
+          "x": 20,
+          "y": 50
+        },
+        "presentation": {
+          "container": "ctrl_sec",
+          "component": "display",
+          "variant": "oled",
+          "size": {
+            "w": 95,
+            "h": 30
+          }
+        }
+      },
+      {
+        "id": "mode_button",
+        "bind": "mode",
+        "pos": {
+          "x": 125,
+          "y": 50
+        },
+        "presentation": {
+          "container": "ctrl_sec",
+          "component": "button",
+          "variant": "cyan",
+          "size": {
+            "w": 30,
+            "h": 30
+          }
+        }
+      },
+      {
+        "id": "bypass",
+        "bind": "bypass",
+        "pos": {
+          "x": 170,
+          "y": 50
+        },
+        "presentation": {
+          "container": "ctrl_sec",
+          "component": "switch",
+          "variant": "toggle_amber",
+          "size": {
+            "w": 50,
+            "h": 40
+          }
+        }
+      },
+      {
+        "id": "dry",
+        "bind": "dry",
+        "pos": {
+          "x": 25,
+          "y": 100
+        },
+        "presentation": {
+          "container": "ctrl_sec",
+          "component": "knob",
+          "variant": "lg_cyan",
+          "size": {
+            "w": 45,
+            "h": 45
+          }
+        }
+      },
+      {
+        "id": "send_1",
+        "bind": "send_1",
+        "pos": {
+          "x": 70,
+          "y": 105
+        },
+        "presentation": {
+          "container": "ctrl_sec",
+          "component": "knob",
+          "variant": "B_amber",
+          "size": {
+            "w": 40,
+            "h": 30
+          }
+        }
+      },
+      {
+        "id": "send_2",
+        "bind": "send_2",
+        "pos": {
+          "x": 110,
+          "y": 105
+        },
+        "presentation": {
+          "container": "ctrl_sec",
+          "component": "knob",
+          "variant": "B_amber",
+          "size": {
+            "w": 40,
+            "h": 30
+          }
+        }
+      },
+      {
+        "id": "send_3",
+        "bind": "send_3",
+        "pos": {
+          "x": 150,
+          "y": 105
+        },
+        "presentation": {
+          "container": "ctrl_sec",
+          "component": "knob",
+          "variant": "B_amber",
+          "size": {
+            "w": 40,
+            "h": 30
+          }
+        }
+      },
+      {
+        "id": "send_4",
+        "bind": "send_4",
+        "pos": {
+          "x": 190,
+          "y": 105
+        },
+        "presentation": {
+          "container": "ctrl_sec",
+          "component": "knob",
+          "variant": "B_amber",
+          "size": {
+            "w": 40,
+            "h": 30
+          }
+        }
+      },
+      {
+        "id": "return_1",
+        "bind": "return_1",
+        "pos": {
+          "x": 15,
+          "y": 150
+        },
+        "presentation": {
+          "container": "ctrl_sec",
+          "component": "knob",
+          "variant": "sm_cyan",
+          "size": {
+            "w": 45,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "return_2",
+        "bind": "return_2",
+        "pos": {
+          "x": 70,
+          "y": 150
+        },
+        "presentation": {
+          "container": "ctrl_sec",
+          "component": "knob",
+          "variant": "sm_cyan",
+          "size": {
+            "w": 45,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "return_3",
+        "bind": "return_3",
+        "pos": {
+          "x": 125,
+          "y": 150
+        },
+        "presentation": {
+          "container": "ctrl_sec",
+          "component": "knob",
+          "variant": "sm_cyan",
+          "size": {
+            "w": 45,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "return_4",
+        "bind": "return_4",
+        "pos": {
+          "x": 180,
+          "y": 150
+        },
+        "presentation": {
+          "container": "ctrl_sec",
+          "component": "knob",
+          "variant": "sm_cyan",
+          "size": {
+            "w": 45,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "port_in_l",
+        "bindPort": "in_l",
+        "pos": {
+          "x": 20,
+          "y": 205
+        },
+        "presentation": {
+          "container": "jacks_sec",
+          "component": "port",
+          "variant": "audio",
+          "size": {
+            "w": 40,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "port_in_r",
+        "bindPort": "in_r",
+        "pos": {
+          "x": 60,
+          "y": 205
+        },
+        "presentation": {
+          "container": "jacks_sec",
+          "component": "port",
+          "variant": "audio",
+          "size": {
+            "w": 40,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "port_out_l",
+        "bindPort": "out_l",
+        "pos": {
+          "x": 150,
+          "y": 205
+        },
+        "presentation": {
+          "container": "jacks_sec",
+          "component": "port",
+          "variant": "audio",
+          "size": {
+            "w": 40,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "port_out_r",
+        "bindPort": "out_r",
+        "pos": {
+          "x": 190,
+          "y": 205
+        },
+        "presentation": {
+          "container": "jacks_sec",
+          "component": "port",
+          "variant": "audio",
+          "size": {
+            "w": 40,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "port_send_1",
+        "bindPort": "send_1",
+        "pos": {
+          "x": 20,
+          "y": 240
+        },
+        "presentation": {
+          "container": "jacks_sec",
+          "component": "port",
+          "variant": "audio",
+          "size": {
+            "w": 40,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "port_send_2",
+        "bindPort": "send_2",
+        "pos": {
+          "x": 70,
+          "y": 240
+        },
+        "presentation": {
+          "container": "jacks_sec",
+          "component": "port",
+          "variant": "audio",
+          "size": {
+            "w": 40,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "port_send_3",
+        "bindPort": "send_3",
+        "pos": {
+          "x": 120,
+          "y": 240
+        },
+        "presentation": {
+          "container": "jacks_sec",
+          "component": "port",
+          "variant": "audio",
+          "size": {
+            "w": 40,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "port_send_4",
+        "bindPort": "send_4",
+        "pos": {
+          "x": 170,
+          "y": 240
+        },
+        "presentation": {
+          "container": "jacks_sec",
+          "component": "port",
+          "variant": "audio",
+          "size": {
+            "w": 40,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "port_ret_1l",
+        "bindPort": "ret_1l",
+        "pos": {
+          "x": 20,
+          "y": 275
+        },
+        "presentation": {
+          "container": "jacks_sec",
+          "component": "port",
+          "variant": "audio",
+          "size": {
+            "w": 40,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "port_ret_1r",
+        "bindPort": "ret_1r",
+        "pos": {
+          "x": 65,
+          "y": 275
+        },
+        "presentation": {
+          "container": "jacks_sec",
+          "component": "port",
+          "variant": "audio",
+          "size": {
+            "w": 40,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "port_ret_2l",
+        "bindPort": "ret_2l",
+        "pos": {
+          "x": 110,
+          "y": 275
+        },
+        "presentation": {
+          "container": "jacks_sec",
+          "component": "port",
+          "variant": "audio",
+          "size": {
+            "w": 40,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "port_ret_2r",
+        "bindPort": "ret_2r",
+        "pos": {
+          "x": 155,
+          "y": 275
+        },
+        "presentation": {
+          "container": "jacks_sec",
+          "component": "port",
+          "variant": "audio",
+          "size": {
+            "w": 40,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "port_ret_3l",
+        "bindPort": "ret_3l",
+        "pos": {
+          "x": 20,
+          "y": 310
+        },
+        "presentation": {
+          "container": "jacks_sec",
+          "component": "port",
+          "variant": "audio",
+          "size": {
+            "w": 40,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "port_ret_3r",
+        "bindPort": "ret_3r",
+        "pos": {
+          "x": 65,
+          "y": 310
+        },
+        "presentation": {
+          "container": "jacks_sec",
+          "component": "port",
+          "variant": "audio",
+          "size": {
+            "w": 40,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "port_ret_4l",
+        "bindPort": "ret_4l",
+        "pos": {
+          "x": 110,
+          "y": 310
+        },
+        "presentation": {
+          "container": "jacks_sec",
+          "component": "port",
+          "variant": "audio",
+          "size": {
+            "w": 40,
+            "h": 25
+          }
+        }
+      },
+      {
+        "id": "port_ret_4r",
+        "bindPort": "ret_4r",
+        "pos": {
+          "x": 155,
+          "y": 310
+        },
+        "presentation": {
+          "container": "jacks_sec",
+          "component": "port",
+          "variant": "audio",
+          "size": {
+            "w": 40,
+            "h": 25
+          }
+        }
+      }
+    ]
+  }
+}

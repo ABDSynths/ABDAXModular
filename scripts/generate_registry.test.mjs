@@ -15,7 +15,7 @@ const FOUNDERS = [
   'clock_divider', 'clock_multiplier', 'clock_sync', 'combulator', 'comparator_logic', 'complex_mod', 'const_cv', 'convolution', 'crossfader', 'cv_accumulator', 'cv_meter',
   'cv_scenes', 'cv_wrap', 'cz_env8', 'decim_delay', 'delta', 'demux_8', 'drift_hub', 'drj_glide_fast', 'drj_multi_lfo', 'drj_sin_ph_b', 'drum_synth', 'dual_multi_wave',
   'dual_scope', 'ducking_delay', 'dwgs_osc', 'edrum_kick', 'enhancer', 'env_4l4t', 'env_ad', 'env_ahd', 'env_analog', 'env_follower',
-  'env_line2', 'euclidean_seq', 'expr_audio', 'fair_comp', 'fft_analyzer', 'fft_complex', 'fft_filter', 'filter_bank', 'flanger', 'freq_shifter', 'gate_and', 'gate_decoder', 'gate_delay',
+  'env_line2', 'euclidean_seq', 'expr_audio', 'fair_comp', 'fft_analyzer', 'fft_complex', 'fft_filter', 'filter_bank', 'flanger', 'freq_shifter', 'fx_rack_io', 'gate_and', 'gate_decoder', 'gate_delay',
   'gate_or', 'gate_xor', 'graphic_eq', 'hd_env', 'highpass', 'hilbert', 'ifft_complex', 'impulse', 'juno_vcf', 'karplus_string', 'keyb_split', 'leaky_integrator',
   'lfo', 'lfo_analog', 'lfo_sine', 'lfsr_burst', 'lfsr_seq', 'loop_env', 'low_pass_gate', 'macro_osc', 'master_limiter', 'math_ops',
   'matrix_mixer_4x4', 'mi_beads', 'mi_blades', 'mi_edges', 'mi_elements', 'mi_frames', 'mi_grids', 'mi_marbles', 'mi_peaks', 'mi_plaits', 'mi_ripples', 'mi_stages', 'mi_streams', 'mi_tides', 'mi_warps', 'midas_eq', 'midi_cv', 'midi_monitor',
@@ -44,7 +44,7 @@ function walk(directory) {
   });
 }
 
-test('los 216 manifiestos del catalogo validan sin errores', () => {
+test('los 235 manifiestos del catalogo validan sin errores', () => {
   assert.deepEqual(SPECS.map((spec) => spec.id).sort(), FOUNDERS);
   assert.deepEqual(validateSpecs(SPECS), []);
   for (const spec of SPECS) assert.deepEqual(validateModuleSpec(spec), [], spec.id);

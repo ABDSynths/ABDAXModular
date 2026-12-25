@@ -3,40 +3,79 @@
 
 set(ABDM_CORE_DSP_SOURCES
     Source/DSP/Core/CompiledGraph.cpp
+    Source/DSP/Core/CompiledGraphProcess.cpp
     Source/DSP/Core/GraphEngine.cpp
+    Source/DSP/Core/GraphEngineProcess.cpp
     Source/DSP/Core/ModularSession.cpp
+    Source/DSP/Core/ModularSessionChassis.cpp
+    Source/DSP/Core/ModularSessionControl.cpp
+    Source/DSP/Core/ModularSessionProcess.cpp
     Source/DSP/Core/AbdmWasmBridge.cpp
+    Source/DSP/Core/AbdmWasmBridgeTelemetry.cpp
     Source/DSP/Modules/OscFilterModules.cpp
     Source/DSP/Modules/ModEnvModules.cpp
+    Source/DSP/Modules/ModEnvAdsrModules.cpp
+    Source/DSP/Modules/ModEnvLfoClockModules.cpp
     Source/DSP/Modules/IoUtilityModules.cpp
+    Source/DSP/Modules/IoAudioPortsModules.cpp
+    Source/DSP/Modules/ModuleFactory.cpp
     Source/DSP/Modules/KsolotiModules.cpp
+    Source/DSP/Modules/KsolotiModulesPartB.cpp
+    Source/DSP/Modules/Wave27Modules.cpp
+    Source/DSP/Modules/Wave27ModulesPartB.cpp
     Source/DSP/Modules/Wave27MutableModules.cpp
+    Source/DSP/Modules/Wave27MutableModulesPartB.cpp
+    Source/DSP/Modules/Wave27MutableModulesPartC.cpp
     Source/DSP/Modules/Wave28MutableModules.cpp
+    Source/DSP/Modules/Wave28MutablePartB.cpp
+    Source/DSP/Modules/Wave28MutablePartC.cpp
+    Source/DSP/Modules/Wave28MutableWarps.cpp
+    Source/DSP/Modules/Wave28WarpsLut.cpp
     Source/DSP/Modules/Wave28GridsPatterns.cpp
     Source/DSP/Modules/Wave10Modules.cpp
+    Source/DSP/Modules/Wave10ModulesPartB.cpp
     Source/DSP/Modules/Wave11Modules.cpp
+    Source/DSP/Modules/Wave11ModulesPartB.cpp
     Source/DSP/Modules/Wave12Modules.cpp
+    Source/DSP/Modules/Wave12ModulesPartB.cpp
     Source/DSP/Modules/Wave13Modules.cpp
     Source/DSP/Modules/Wave14Modules.cpp
+    Source/DSP/Modules/Wave14ModulesPartB.cpp
     Source/DSP/Modules/Wave15KsolotiModules.cpp
+    Source/DSP/Modules/Wave15KsolotiModulesPartB.cpp
     Source/DSP/Modules/Wave16KsolotiModules.cpp
+    Source/DSP/Modules/Wave16KsolotiModulesPartB.cpp
     Source/DSP/Modules/Wave17KsolotiModules.cpp
+    Source/DSP/Modules/Wave17KsolotiModulesPartB.cpp
     Source/DSP/Modules/Wave18KsolotiModules.cpp
+    Source/DSP/Modules/Wave18KsolotiModulesPartB.cpp
     Source/DSP/Modules/Wave19KsolotiModules.cpp
+    Source/DSP/Modules/Wave19KsolotiModulesPartB.cpp
     Source/DSP/Modules/Wave20KsolotiModules.cpp
+    Source/DSP/Modules/Wave20KsolotiModulesPartB.cpp
+    Source/DSP/Modules/Wave20KsolotiModulesPartC.cpp
     Source/DSP/Modules/Wave21KsolotiModules.cpp
+    Source/DSP/Modules/Wave21KsolotiModulesPartB.cpp
     Source/DSP/Modules/Wave22KsolotiModules.cpp
+    Source/DSP/Modules/Wave22KsolotiModulesPartB.cpp
     Source/DSP/Modules/Wave23Modules.cpp
+    Source/DSP/Modules/Wave23ModulesPartB.cpp
+    Source/DSP/Modules/Wave23ModulesPartC.cpp
     Source/DSP/Modules/Wave24Modules.cpp
+    Source/DSP/Modules/Wave24ModulesPartB.cpp
     Source/DSP/Modules/Wave25Modules.cpp
+    Source/DSP/Modules/Wave25ModulesPartB.cpp
     Source/DSP/Modules/Wave26KsolotiModules.cpp
+    Source/DSP/Modules/Wave26KsolotiModulesPartB.cpp
     Source/DSP/Modules/Wave27Modules.cpp
     Source/DSP/Modules/Wave29PolyModules.cpp
     Source/DSP/Modules/Wave30UserSamplerModule.cpp
     Source/DSP/Modules/Wave31AnalysisModules.cpp
     Source/DSP/Modules/Wave32CreativeModules.cpp
     Source/DSP/Modules/Wave33MutableModules.cpp
+    Source/DSP/Modules/Wave33MutableModulesPartB.cpp
     Source/DSP/Modules/Wave34MutableModules.cpp
+    Source/DSP/Modules/Wave34MutableModulesPartB.cpp
     Source/DSP/Modules/Wave35PoleZeroModules.cpp
     Source/DSP/Modules/Wave36FftModules.cpp
     Source/DSP/Modules/Wave37PdDspModules.cpp
@@ -47,13 +86,19 @@ set(ABDM_CORE_DSP_SOURCES
     Source/DSP/Modules/UtilityModules.cpp
     Source/DSP/Modules/Wave2Modules.cpp
     Source/DSP/Modules/Wave6Modules.cpp
+    Source/DSP/Modules/Wave6ExprAudioModule.cpp
     Source/DSP/Modules/Wave3457Modules.cpp
     Source/DSP/Modules/Wave3Modules.cpp
     Source/DSP/Modules/Wave5Modules.cpp
+    Source/DSP/Modules/Wave5ModulesPartB.cpp
     Source/DSP/Modules/Wave7Modules.cpp
     Source/DSP/Modules/Wave8Modules.cpp
+    Source/DSP/Modules/Wave8ModulesPartB.cpp
     Source/DSP/Modules/Wave9Modules.cpp
+    Source/DSP/Modules/Wave9ModulesPartB.cpp
+    Source/DSP/Modules/Wave9ModulesPartC.cpp
     Source/DSP/Modules/PortModules.cpp
+    Source/DSP/Modules/FxRackIoModule.cpp
 )
 
 set(ABDM_SHARED_DSP_SOURCES
@@ -70,6 +115,10 @@ set(ABDM_SHARED_DSP_SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/MultiStageEnvelope.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/ModSequencer.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/SynthCore/ControlSequencer.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/DspEffects/PolymorphicFxChassis.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/DspEffects/PolymorphicFxChassisProcess.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/DspEffects/PolymorphicFxChassisParams.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../ABDShared/Code/DspEffects/PolymorphicFxChassisJson.cpp"
 )
 
 # Plaits firmware (MIT) vendored sin cambios en Source/DSP/Vendor: motores,

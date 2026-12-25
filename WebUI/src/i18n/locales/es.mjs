@@ -5,6 +5,7 @@
 import { MODULE_LABELS, MODULE_NAMES } from './modulesEs.mjs';
 import { MENU_LABELS } from './menusEs.mjs';
 import { NOTICE_LABELS } from './noticesEs.mjs';
+import { CTX_LABELS } from './ctxEs.mjs';
 
 export const es = {
   toolbar: {
@@ -16,7 +17,7 @@ export const es = {
   },
   rack: {
     statusPrefix: 'cargando specs y patch de referencia...', row3U: 'fila 3U', reflow: 'reflow responsive 3U',
-    modulesCount: '{n} modulos', savedFile: 'Guardado {file}', exportedFile: 'Exportado {file}', patchError: 'Error: {reason}',
+    modulesCount: '{n} modulos', savedFile: 'Guardado {file}', savedWithWarnings: 'Guardado {file} con {n} aviso(s)', openWithWarnings: 'Cargado con {n} aviso(s)', exportedFile: 'Exportado {file}', patchError: 'Error: {reason}',
     dropUnsupported: 'Formato no soportado: {file}', dropBatchOne: 'Solo se carga {file}: 1 fichero mas ignorado', dropBatchMany: 'Solo se carga {file}: {n} ficheros mas ignorados',
     dropAppendHint: 'Suelta para anadir al rack', appendDone: 'Anadido al rack: {file}',
     exportedWithWarnings: 'Exportado {file} con {n} aviso(s)', exportBlocked: 'Exportacion .axp cancelada: ningun modulo del patch es compatible con Axoloti',
@@ -86,7 +87,7 @@ export const es = {
     presetDirsHint: 'Se crean bajo ABDSynths/ABDModular/Presets/ (Modules y Selections). Sin host nativo se descargan como fichero.',
   },
   presetPicker: {
-    badge: 'PRESETS', titleModule: 'Presets de modulo', titlePatch: 'Presets de patch', titleSelection: 'Selecciones (sub-patches)',
+    badge: 'PRESETS', titleModule: 'Presets de modulo', titlePatch: 'Presets de patch', titleSelection: 'Selecciones (sub-patches)', titleFxRack: 'Presets de rack FX', titleFxBay: 'Presets de bahia FX',
     empty: 'Sin presets en este directorio. Guarda uno o elige otro fichero.', browse: 'Elegir otro fichero...',
   },
   nav: {
@@ -171,29 +172,5 @@ export const es = {
     testNote: 'Disparar nota de prueba (C3)', testNoteHint: 'Envia una nota C3 si el patch tiene MIDI CV y no hay secuencia activa.',
     render: 'Renderizar WAV', cancel: 'Cancelar', rendering: 'Renderizando WAV...', done: 'WAV exportado: {file} ({sec}s, pico {peak} dBFS)', fail: 'Fallo al renderizar WAV: {reason}',
   },
-  ctx: {
-    noConns: 'Sin conexiones', disconnect: 'Desconectar: {from} -> {to}', disconnectAll: 'Desconectar todos ({count})',
-    toneLight: 'Claro', toneNormal: 'Normal', toneDark: 'Oscuro', showSignal: 'Mostrar senal {type}', hideSignal: 'Ocultar senal {type}',
-    moveLeft: 'Mover a la izquierda', moveRight: 'Mover a la derecha', pinRow: 'Mover a fila siguiente', unpinRow: 'Volver a fila automatica',
-    lockPos: 'Fijar posicion', unlockPos: 'Soltar posicion', skinMenu: 'Caratula >', lockSkin: 'Proteger caratula', unlockSkin: 'Desproteger caratula',
-    bypassModule: 'Bypass modulo (Ctrl+B)', unbypassModule: 'Quitar bypass (Ctrl+B)',
-    initModule: 'Inicializar', randomizeModule: 'Aleatorizar',
-    duplicateModule: 'Duplicar modulo', duplicateWithCables: 'Duplicar con cables de entrada', addModuleHere: 'Anadir modulo aqui...',
-    saveModulePreset: 'Guardar preset de modulo...',
-    loadModulePreset: 'Cargar preset de modulo...',
-    loadScalaTuning: 'Cargar afinacion Scala (.scl / .kbm)...', resetTuning: 'Restablecer afinacion a 12-TET',
-    scalaLoaded: 'Afinacion Scala cargada: {tuning}', scalaLoadFailed: 'No se pudo cargar la afinacion Scala: {reason}',
-    presetWrongModule: 'El preset esta para otro modulo ({from} vs {to})',
-    presetLoaded: 'Preset cargado: {file}', presetSaved: 'Preset guardado: {file}',
-    presetInvalid: 'Preset invalido: {reason}', presetUnknownModule: 'El modulo {moduleId} no esta en el catalogo',
-    presetUnknownInstance: 'No hay modulo con instanceId {instanceId}',
-    presetSaveFailed: 'No se pudo guardar el preset: {reason}', presetDownloaded: 'Sin acceso al directorio de trabajo; preset descargado: {file}',
-    presetListFailed: 'No se pudieron listar los presets: {reason}', presetLoadFailed: 'No se pudo leer el preset: {reason}',
-    selectionNone: 'Selecciona al menos un modulo en el rack para guardarlo como sub-patch',
-    selectionEmpty: 'El sub-patch no tiene ningun modulo del catalogo actual',
-    selectionSkipped: 'Omitidos por no estar en el catalogo: {list}',
-    selectionLoaded: 'Sub-patch insertado: {n} modulos ({file})',
-    cableInsertNoPorts: 'El modulo {moduleId} no tiene entrada y salida del mismo tipo que esa senal', cableInsertBusyPort: 'La entrada {port} de {instance} ya tiene un cable',
-    loadWavSample: 'Cargar WAV...', wavLoaded: 'WAV cargado: {file} ({sr} Hz)', wavLoadFailed: 'Error al cargar WAV: {reason}',
-  },
+  ctx: CTX_LABELS,
 };

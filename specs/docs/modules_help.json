@@ -1661,6 +1661,32 @@
       "en": "`desktop_only` profile: there is no equivalent object in the Ksoloti index and export is blocked."
     }
   },
+  "fx_rack_io": {
+    "summary": {
+      "es": "Módulo de interconexión con el rack de efectos externo de ocho bahías. No procesa efectos por su cuenta: envía y recibe el audio del patch en modo Loop estéreo o en modo Multibus de cuatro envíos.",
+      "en": "Interface module for the external eight-slot effects rack. It does not process effects on its own: it sends and receives the patch audio in stereo Loop mode or in four-send Multibus mode."
+    },
+    "signalFlow": {
+      "es": "En modo Loop entra por `in_l` e `in_r` y sale por `out_l` y `out_r` a través del rack. En modo Multibus la mezcla entra por `in_l` e `in_r` con `dry`, los envíos mono entran por `send_1`..`send_4` con su nivel y cada retorno estéreo sale por `ret_1l`/`ret_1r`..`ret_4l`/`ret_4r` con su nivel, más la mezcla final en `out_l` y `out_r`. Con `bypass` en Loop pasa la entrada directa; en Multibus solo pasa la señal dry.",
+      "en": "In Loop mode audio goes in through `in_l` and `in_r` and leaves through `out_l` and `out_r` through the rack. In Multibus mode the mix enters through `in_l` and `in_r` with `dry`, the mono sends enter through `send_1`..`send_4` with their level and each stereo return leaves through `ret_1l`/`ret_1r`..`ret_4l`/`ret_4r` with its level, plus the final mix on `out_l` and `out_r`. With `bypass` on in Loop the input passes straight through; in Multibus only the dry signal passes."
+    },
+    "tips": {
+      "es": [
+        "Usa el modo Loop para una cadena estéreo normal y el modo Multibus para mandar cuatro fuentes distintas por `send_1`..`send_4`.",
+        "En Multibus las bahías 5 a 8 quedan dormidas y la topología no se aplica; los cuatro retornos se suman con la señal dry en `out_l` y `out_r`.",
+        "No realimentes una salida de retorno al mismo envío sin controlar el nivel: el limitador del rack protege, pero la ganancia puede subir."
+      ],
+      "en": [
+        "Use Loop mode for a normal stereo chain and Multibus mode to feed four different sources through `send_1`..`send_4`.",
+        "In Multibus slots 5 to 8 stay asleep and the topology does not apply; the four returns are summed with the dry signal on `out_l` and `out_r`.",
+        "Do not feed a return output back into the same send without controlling the level: the rack limiter protects, but the gain can rise."
+      ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil `desktop_only`: el rack externo vive en el escritorio y no hay objeto equivalente en Ksoloti; la exportación a hardware queda bloqueada.",
+      "en": "`desktop_only` profile: the external rack lives on the desktop and there is no equivalent object in Ksoloti; hardware export is blocked."
+    }
+  },
   "gate_and": {
     "summary": {
       "es": "Puerta lógica de dos entradas: solo deja pasar el pulso cuando A y B están arriba a la vez. Condiciona un disparo a otro permiso sin tocar la señal.",

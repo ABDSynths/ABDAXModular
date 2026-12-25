@@ -26,6 +26,10 @@ const mjs = [
   'rackState.mjs',
   'fileDropPipeline.mjs',
   'pchImportFlow.mjs',
+  'fxRackRemoval.mjs',
+  'fxRackDock.mjs',
+  'fxRackDockContent.mjs',
+  'fxRackDockModel.mjs',
 ];
 const uiMjs = [
   'abdmMenus.mjs',
@@ -58,6 +62,7 @@ const extraMjs = [
 const css = [
   'preview.css',
   'settings.css',
+  'fxRackDockCSS.css',
 ];
 
 const EMOJI = /[\u{1F000}-\u{1FAFF}]/u;

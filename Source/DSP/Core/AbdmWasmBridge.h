@@ -59,6 +59,8 @@ ABDM_WASM_EXPORT void abdm_midi_cc(int channel,
                                     std::uint64_t portHash) noexcept;
 
 ABDM_WASM_EXPORT int abdm_set_param(std::uint32_t instanceKey, std::uint32_t paramIdEnum, float value) noexcept;
+// Lado de control: aplica el JSON de fxRack.chassis al fx_rack_io dueno (0 = limpiar).
+ABDM_WASM_EXPORT int abdm_set_fxrack_chassis(std::uint32_t ownerInstanceKey, const char* chassisJson) noexcept;
 // Solo lado de control: copia el texto (UTF-8, con NUL) a un buffer fijo y, si el modulo lo usa,
 // compila ahi. Nunca desde abdm_process_audio: el callback de audio no compila formulas.
 ABDM_WASM_EXPORT int abdm_set_text_param(std::uint32_t instanceKey,

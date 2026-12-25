@@ -2,50 +2,9 @@
 // rack, errores con contexto y carga reversible en el historial. Sin DOM real (mount/input falsos).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createFileDropPipeline, createPatchLoader, mergeRackAppend } from '../WebUI/src/preview/fileDropPipeline.mjs';
+import { createPatchLoader, mergeRackAppend } from '../WebUI/src/preview/fileDropPipeline.mjs';
 import { HistoryManager } from '../WebUI/src/preview/historyManager.mjs';
-
-const file = (name, text) => ({ name, text: async () => text });
-const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
-
-// mount falsa: atributos + contains(), lo justo para lo que usa el handler.
-class FakeMount extends EventTarget {
-  constructor() { super(); this.attrs = new Map(); this.children = []; }
-  setAttribute(name, value) { this.attrs.set(name, String(value)); }
-  removeAttribute(name) { this.attrs.delete(name); }
-  hasAttribute(name) { return this.attrs.has(name); }
-  getAttribute(name) { return this.attrs.has(name) ? this.attrs.get(name) : null; }
-  contains(node) { return this.children.includes(node); }
-}
-
-class FakeInput extends EventTarget {
-  constructor() { super(); this.files = []; this.value = 'x'; }
-}
-
-const dragEvent = (type, { types = ['Files'], files = [], relatedTarget = null, altKey = false } = {}) => {
-  const event = new Event(type, { cancelable: true });
-  event.dataTransfer = { types, files, dropEffect: '' };
-  event.relatedTarget = relatedTarget;
-  event.altKey = altKey;
-  event.preventDefault = () => {};
-  event.stopPropagation = () => {};
-  return event;
-};
-
-const pipelineHarness = (extra = {}) => {
-  const calls = { patch: [], bank: [], import: [], notice: [], errors: [], loaded: [], modes: [] };
-  const pipeline = createFileDropPipeline({
-    loadPatch: (text, opts) => { calls.patch.push([text, opts]); return extra.loadPatchResult; },
-    getRackState: () => ({ modules: [] }),
-    specsById: new Map(),
-    onNotice: (msg) => calls.notice.push(msg),
-    openImport: (args) => calls.import.push(args),
-    openBank: (args) => calls.bank.push(args),
-    onLoadError: (name, errors) => calls.errors.push([name, errors]),
-    onLoaded: (name, mode) => { calls.loaded.push(name); calls.modes.push(mode); },
-  });
-  return { calls, pipeline };
-};
+import { FakeInput, FakeMount, dragEvent, file, pipelineHarness, tick } from './lib/fileDropTestHarness.mjs';
 
 test('el stage enruta el banco al gestor en vez de tratarlo como patch', async () => {
   const { calls, pipeline } = pipelineHarness();
@@ -175,6 +134,59 @@ test('mergeRackAppend renombra instancias en colision y reetiqueta sus cables', 
   assert.equal(merged.cables[1].id, 'ca1');
   assert.deepEqual(merged.cables[1].from, { instance: 'vco_1_2', port: 'out' });
   assert.deepEqual(merged.cables[1].to, { instance: 'lfo_1', port: 'cv' });
+});
+
+test('mergeRackAppend conserva fxRack del patch sumado y reetiqueta al dueno renombrado', () => {
+  const current = { rack: { modules: [{ instanceId: 'fx1', moduleId: 'vco' }] }, cables: [] };
+  const incoming = {
+    rack: { modules: [{ instanceId: 'fx1', moduleId: 'fx_rack_io' }] }, cables: [],
+    fxRack: { version: 1, ownerInstanceId: 'fx1', chassis: { topology: 3, slots: [{ idx: 0, engine: 5, algoId: 'zita' }] } },
+  };
+  const merged = mergeRackAppend(current, incoming);
+  assert.equal(merged.rack.modules[1].instanceId, 'fx1_2');
+  assert.equal(merged.fxRack.ownerInstanceId, 'fx1_2');
+  assert.equal(merged.fxRack.chassis.slots[0].algoId, 'zita');
+  const kept = { ...current, rack: { modules: [...current.rack.modules, { instanceId: 'fx0', moduleId: 'fx_rack_io' }] }, fxRack: { version: 1, ownerInstanceId: 'fx0', chassis: { topology: 1, slots: [] } } };
+  const mergedKept = mergeRackAppend(kept, incoming);
+  assert.equal(mergedKept.fxRack.ownerInstanceId, 'fx0', 'el rack actual manda');
+  assert.deepEqual(mergedKept.rack.modules.map((m) => m.moduleId), ['vco', 'fx_rack_io'], 'no entra un segundo fx_rack_io');
+});
+
+test('mergeRackAppend descarta el fx_rack_io del patch sumado y sus cables si el rack ya tiene dueno', () => {
+  const current = { rack: { modules: [{ instanceId: 'fx0', moduleId: 'fx_rack_io' }] }, cables: [], fxRack: { version: 1, ownerInstanceId: 'fx0', chassis: { topology: 1, slots: [] } } };
+  const incoming = {
+    rack: { modules: [{ instanceId: 'fx2', moduleId: 'fx_rack_io' }, { instanceId: 'vco_1', moduleId: 'vco' }] },
+    cables: [
+      { id: 'c1', from: { instance: 'vco_1', port: 'out' }, to: { instance: 'fx2', port: 'in' } },
+      { id: 'c2', from: { instance: 'vco_1', port: 'out' }, to: { instance: 'out_1', port: 'in' } },
+    ],
+    fxRack: { version: 1, ownerInstanceId: 'fx2', chassis: { topology: 3, slots: [] } },
+  };
+  const merged = mergeRackAppend(current, incoming);
+  assert.deepEqual(merged.rack.modules.map((m) => m.instanceId), ['fx0', 'vco_1']);
+  assert.deepEqual(merged.cables.map((c) => c.id), ['ca1']);
+  assert.equal(merged.fxRack.ownerInstanceId, 'fx0', 'el dueno actual del rack se conserva');
+  assert.equal(merged.fxRack.chassis.topology, 1);
+});
+
+test('append con dos fx_rack_io avisa y conserva el dueno actual', () => {
+  const history = new HistoryManager({ maxSteps: 8, coalesceMs: 0 });
+  let rack = { rack: { modules: [{ instanceId: 'fx0', moduleId: 'fx_rack_io' }] }, cables: [], fxRack: { version: 1, ownerInstanceId: 'fx0', chassis: { topology: 1, slots: [] } } };
+  const pushed = [];
+  const load = createPatchLoader({
+    parse: () => ({ ok: true, patch: { rack: { modules: [{ instanceId: 'fx1', moduleId: 'fx_rack_io' }] }, cables: [], fxRack: { version: 1, ownerInstanceId: 'fx1', chassis: { topology: 2, slots: [] } } } }),
+    specsById: new Map(),
+    applySnapshot: (state) => { rack = state; },
+    history,
+    snapshot: () => rack,
+    notices: { reportLoadFailure: () => {}, push: (n) => pushed.push(n) },
+  });
+  history.init(rack);
+  load('{}', { fileName: 'extra.abdmod', mode: 'append' });
+  assert.deepEqual(rack.rack.modules.map((m) => m.instanceId), ['fx0']);
+  assert.equal(rack.fxRack.ownerInstanceId, 'fx0');
+  assert.equal(pushed.length, 1, 'avisa del fx_rack_io descartado');
+  assert.equal(pushed[0].severity, 'warning');
 });
 
 test('cargar en modo append apila `append <fichero>` y deshacer deja el rack como estaba', () => {

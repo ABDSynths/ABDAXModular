@@ -1,0 +1,189 @@
+/* Panel horizontal del rack FX (8.6) sobre el teclado. Tokens, sin colores literales. */
+.abdm-fx-rack-dock {
+  flex-shrink: 0;
+  padding: 4px 18px 0;
+  min-width: 0;
+}
+.abdm-fx-rack-dock[hidden] { display: none; }
+body:not(.is-ready) .abdm-fx-rack-dock { visibility: hidden; }
+
+.abdm-fx-rack-dock .abd-fx-rack-chassis.is-horizontal {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Selector de topologia bloqueado en Multibus. */
+.abd-fx-rack-topo.is-locked,
+.abd-fx-rack-topo:disabled {
+  opacity: 0.42;
+  border-style: dashed;
+  cursor: not-allowed;
+  filter: grayscale(0.7);
+  pointer-events: none;
+}
+
+/* Bahias 5 a 8 dormidas en Multibus: se tapa el contenido y queda la etiqueta. */
+.abdm-fx-rack-dock .abd-fx-bay.is-dormant {
+  position: relative;
+  opacity: 0.62;
+  filter: grayscale(1);
+  pointer-events: none;
+  user-select: none;
+}
+.abdm-fx-rack-dock .abd-fx-bay.is-dormant > * { visibility: hidden; }
+.abdm-fx-rack-dock .abd-fx-bay.is-dormant::after {
+  content: attr(data-dormant-label);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border: 1px dashed var(--color-border-subtle, currentColor);
+  border-radius: var(--radius-sm, 4px);
+  background: color-mix(in srgb, var(--color-bg-base, transparent) 88%, transparent);
+  color: var(--color-text-secondary, currentColor);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+}
+
+/* Herramientas de presets y portapapeles del rack y de cada bahia. */
+.abdm-fx-rack-tools,
+.abdm-fx-bay-tools {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.abdm-fx-tool {
+  appearance: none;
+  flex: 0 0 auto;
+  padding: 3px 5px;
+  border: 1px solid var(--color-border-subtle, currentColor);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-bg-tertiary, transparent);
+  color: var(--color-text-primary, currentColor);
+  font: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.abdm-fx-tool:hover { border-color: var(--color-accent, currentColor); color: var(--color-accent, currentColor); }
+.abdm-fx-rack-tools { margin-left: auto; }
+
+/* Bypass total del rack en la cabecera del panel. */
+.abdm-fx-rack-bypass {
+  appearance: none;
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border-subtle, currentColor);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-bg-tertiary, transparent);
+  color: var(--color-text-primary, currentColor);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.abdm-fx-rack-bypass:hover { border-color: var(--color-accent, currentColor); color: var(--color-accent, currentColor); }
+.abdm-fx-rack-bypass.is-on,
+.abdm-fx-rack-bypass[aria-pressed="true"] {
+  border-color: var(--sig-cv);
+  background: color-mix(in srgb, var(--sig-cv) 18%, var(--color-bg-tertiary, transparent));
+  color: var(--sig-cv);
+}
+
+/* Botones del faceplate de fx_rack_io: mostrar rack y bypass total. */
+.abdm-fx-rack-face-btn,
+.abdm-fx-rack-bypass-btn {
+  appearance: none;
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border: 1px solid var(--cab-cheek-border);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--cab-cheek-bg);
+  color: var(--mod-ink);
+  font-family: var(--mod-font-label);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.abdm-fx-rack-face-btn.is-open,
+.abdm-fx-rack-face-btn[aria-expanded="true"] {
+  border-color: var(--sig-cv);
+  background: color-mix(in srgb, var(--sig-cv) 18%, var(--cab-cheek-bg));
+}
+.abdm-fx-rack-bypass-btn.is-on,
+.abdm-fx-rack-bypass-btn[aria-pressed="true"] {
+  border-color: var(--sig-cv);
+  background: color-mix(in srgb, var(--sig-cv) 22%, var(--cab-cheek-bg));
+  color: var(--sig-cv);
+}
+
+/* Limitador del rack: boton on/off y techo en dB, en el panel y en el faceplate. */
+.abdm-fx-limiter { display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; }
+.abdm-fx-limiter-btn {
+  appearance: none; flex: 0 0 auto; padding: 3px 6px; border: 1px solid var(--color-border-subtle, currentColor);
+  border-radius: var(--radius-sm, 4px); background: var(--color-bg-tertiary, transparent); color: var(--color-text-primary, currentColor);
+  font: inherit; font-size: 9px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; white-space: nowrap;
+}
+.abdm-fx-limiter-btn:hover { border-color: var(--color-accent, currentColor); color: var(--color-accent, currentColor); }
+.abdm-fx-limiter-btn.is-on,
+.abdm-fx-limiter-btn[aria-pressed="true"] {
+  border-color: var(--sig-cv);
+  background: color-mix(in srgb, var(--sig-cv) 18%, var(--color-bg-tertiary, transparent));
+  color: var(--sig-cv);
+}
+.abdm-fx-limiter-ceil {
+  display: inline-flex; align-items: center; gap: 4px; min-width: 0; color: var(--color-text-secondary, currentColor);
+  font-size: 9px; font-weight: 700; letter-spacing: 0.03em; white-space: nowrap;
+}
+.abdm-fx-limiter-range { width: 64px; min-width: 36px; accent-color: var(--sig-cv); cursor: pointer; }
+.abdm-fx-limiter-val { min-width: 38px; color: var(--color-text-primary, currentColor); font-variant-numeric: tabular-nums; text-align: right; }
+/* Variante del faceplate: tira bajo la seccion PATCH, dentro del chasis. */
+.abdm-fx-limiter--face {
+  position: absolute; left: 10px; right: 10px; bottom: 8px; z-index: 3; box-sizing: border-box; height: 34px; padding: 4px 6px;
+  border: 1px solid var(--mod-section-border); border-radius: var(--radius-sm, 3px);
+  background: color-mix(in srgb, var(--mod-panel-bg) 82%, var(--mod-jack-well));
+  color: var(--mod-ink); font-family: var(--mod-font-label); pointer-events: auto;
+}
+.abdm-fx-limiter--face .abdm-fx-limiter-btn { padding: 3px 6px; border-color: var(--cab-cheek-border); background: var(--cab-cheek-bg); color: var(--mod-ink); font-size: 8px; }
+.abdm-fx-limiter--face .abdm-fx-limiter-btn.is-on,
+.abdm-fx-limiter--face .abdm-fx-limiter-btn[aria-pressed="true"] {
+  border-color: var(--sig-cv);
+  background: color-mix(in srgb, var(--sig-cv) 20%, var(--cab-cheek-bg));
+  color: var(--sig-cv);
+}
+.abdm-fx-limiter--face .abdm-fx-limiter-ceil { flex: 1 1 auto; color: var(--mod-ink-muted); font-size: 8px; }
+.abdm-fx-limiter--face .abdm-fx-limiter-range { flex: 1 1 auto; width: auto; min-width: 30px; }
+.abdm-fx-limiter--face .abdm-fx-limiter-val { min-width: 36px; color: var(--mod-ink); font-size: 8px; }
+
+/* Selector de topologia (solo Loop). */
+.abdm-fx-topo-list { display: flex; flex-direction: column; gap: 6px; padding: 4px 2px; }
+.abdm-fx-topo-item {
+  appearance: none;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-subtle, currentColor);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-bg-secondary, transparent);
+  color: var(--color-text-primary, currentColor);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.abdm-fx-topo-item[data-active] {
+  border-color: var(--color-accent, currentColor);
+  background: color-mix(in srgb, var(--color-accent, transparent) 16%, var(--color-bg-secondary, transparent));
+  font-weight: 700;
+}

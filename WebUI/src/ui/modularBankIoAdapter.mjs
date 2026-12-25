@@ -3,7 +3,7 @@
  * @brief Operaciones I/O, lectura .abdmodbank/.abdbank, exportacion .abdmod y CRUD para ABDModular.
  */
 
-import { base64ToBytes, buildClassifiedFolder, bytesToBase64, parseAbdbankBytes, writeZipStoreEntries } from '@abdsynths/bank-manager-workspace';
+import { base64ToBytes, buildClassifiedFolder, bytesToBase64, hydrateAbdbankPortable, parseAbdbankBytes, writeZipStoreEntries } from '@abdsynths/bank-manager-workspace';
 import { createBank, parseBank, serializeBank, upsertBankPatch } from '../io/bankFormat.mjs';
 import { serializeAbdmod } from '../io/patchSerializer.mjs';
 import { isRackPortable } from './bankModalHelpers.mjs';
@@ -24,8 +24,7 @@ const safeSlug = (name, fb = 'modular-bank') => String(name || fb).replace(/[^a-
 function triggerBrowserDownload(blob, fileName) {
   if (typeof document === 'undefined') return;
   const url = URL.createObjectURL(blob);
-  const link = Object.assign(document.createElement('a'), { href: url, download: fileName });
-  link.click();
+  Object.assign(document.createElement('a'), { href: url, download: fileName }).click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
@@ -39,10 +38,11 @@ export function mapModularPatchRow(p, i) {
   };
 }
 
-export function buildModularAbdbankZip({ bankName, author = 'ABDSynths', description = '', origin = 'user', tags = [], patches = [] }) {
+export function buildModularAbdbankZip({ bankName, author = 'ABDSynths', description = '', origin = 'user', packaging = 'workspace', tags = [], patches = [] }) {
+  const now = new Date().toISOString();
   const manifest = {
-    schemaVersion: 2, bankName, modelId: 'abd-modular', brand: 'ABDSynths', modelName: 'ABDModular', kind: 'Banks',
-    origin, author, description, presetFormat: 'native', tags: Array.isArray(tags) ? tags : [], updatedAt: new Date().toISOString(),
+    schemaVersion: 2, packaging, bankName, modelId: 'abd-modular', brand: 'ABDSynths', modelName: 'ABDModular', kind: 'Banks',
+    origin, author, description, presetFormat: 'native', tags: Array.isArray(tags) ? tags : [], revision: 1, sources: [], createdAt: now, updatedAt: now,
   };
   return writeZipStoreEntries(new Map([
     ['manifest.json', enc.encode(JSON.stringify(manifest, null, 2))],
@@ -74,13 +74,20 @@ export async function readModularBankPatches(driver, bank, fetchImpl = globalThi
   return [];
 }
 
-export function exportModularBank({ bank, presets, setStatus }) {
+export async function exportModularBank({ driver, bank, presets, setStatus }) {
   const slug = safeSlug(bank?.name, 'modular-bank');
-  const patches = (presets || []).map((p, i) => ({
-    ...(p?.patchData || {}), id: p?.patchData?.id || safeSlug(p?.name, `patch_${i + 1}`).toLowerCase(),
-    name: p?.name || `Patch ${i + 1}`, category: p?.category || '', favorite: Boolean(p?.isFavorite), isFavorite: Boolean(p?.isFavorite),
-  }));
-  const zip = buildModularAbdbankZip({ bankName: bank?.name || slug, author: bank?.author || 'ABDSynths', description: bank?.description || '', origin: bank?.origin || 'user', tags: bank?.tags || [], patches });
+  let zip = null;
+  if (driver && bank?.relPath && /\.abdbank$/i.test(bank.relPath)) {
+    const res = await driver.readFile(bank.relPath, 'base64');
+    if (res?.ok && res.content) zip = await hydrateAbdbankPortable({ driver, bankBytes: base64ToBytes(res.content), bankName: `${slug}.abdbank` });
+  }
+  if (!zip) {
+    const patches = (presets || []).map((p, i) => ({
+      ...(p?.patchData || {}), id: p?.patchData?.id || safeSlug(p?.name, `patch_${i + 1}`).toLowerCase(),
+      name: p?.name || `Patch ${i + 1}`, category: p?.category || '', favorite: Boolean(p?.isFavorite), isFavorite: Boolean(p?.isFavorite),
+    }));
+    zip = buildModularAbdbankZip({ bankName: bank?.name || slug, author: bank?.author || 'ABDSynths', description: bank?.description || '', origin: bank?.origin || 'user', packaging: 'portable', tags: bank?.tags || [], patches });
+  }
   triggerBrowserDownload(new Blob([zip], { type: 'application/zip' }), `${slug}.abdbank`);
   setStatus?.(`Exported ${slug}.abdbank`);
 }
@@ -115,6 +122,8 @@ async function rewriteUserBank({ bank, driver, mutate, refresh, setStatus, msg }
     const arr = bytes ? JSON.parse(dec.decode(bytes)) : [];
     mutate(arr);
     const entries = parsed?.entries instanceof Map ? new Map(parsed.entries) : new Map();
+    const m = { ...(parsed?.manifest || {}), schemaVersion: 2, packaging: parsed?.manifest?.packaging || 'workspace', revision: (Number(parsed?.manifest?.revision) || 1) + 1, updatedAt: new Date().toISOString() };
+    entries.set('manifest.json', enc.encode(JSON.stringify(m, null, 2)));
     entries.set('patches/bank.json', enc.encode(JSON.stringify(arr)));
     await driver.writeFileAtomic(bank.relPath, bytesToBase64(writeZipStoreEntries(entries)), 'base64');
   }
@@ -149,16 +158,11 @@ export function swapModularUserPresets({ bank, fromIdx, toIdx, driver, refresh, 
     mutate: (arr) => { const a = arr[fromIdx], b = arr[toIdx]; if (a && b) { arr[fromIdx] = b; arr[toIdx] = a; } },
   });
 }
-
 export async function createNewModularBank({ driver, refresh, setStatus, author = 'ABDSynths', initialPatches = [] } = {}) {
-  const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '');
-  const bankName = `ABDModular User ${stamp}`;
-  const dir = buildClassifiedFolder({ brand: 'ABDSynths', modelName: 'ABDModular', kind: 'Banks', origin: 'User' });
-  const zip = buildModularAbdbankZip({ bankName, author, origin: 'user', patches: initialPatches });
-  const relPath = `${dir}/abdmodular-user-${stamp}.abdbank`;
-  await driver.writeFileAtomic(relPath, bytesToBase64(zip), 'base64');
-  await refresh?.();
-  setStatus?.(`Created ${bankName}`);
+  const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, ''), bankName = `ABDModular User ${stamp}`;
+  const relPath = `${buildClassifiedFolder({ brand: 'ABDSynths', modelName: 'ABDModular', kind: 'Banks', origin: 'User' })}/abdmodular-user-${stamp}.abdbank`;
+  await driver.writeFileAtomic(relPath, bytesToBase64(buildModularAbdbankZip({ bankName, author, origin: 'user', patches: initialPatches })), 'base64');
+  await refresh?.(); setStatus?.(`Created ${bankName}`);
   return relPath;
 }
 
@@ -168,7 +172,7 @@ export async function saveCurrentRackToBank({ bank, getRackState, driver, refres
   if (!st?.modules) { setStatus?.('No active rack state to save'); return null; }
   const portable = isRackPortable(st.modules, st.specsById);
   const rawName = String(st.patchMeta?.name || 'Rack Patch');
-  const patch = serializeAbdmod({ metadata: { ...(st.patchMeta || {}), name: rawName }, modules: st.modules, cables: st.cables || [], macros: st.macroMap || {} });
+  const patch = serializeAbdmod({ metadata: { ...(st.patchMeta || {}), name: rawName }, modules: st.modules, cables: st.cables || [], macros: st.macroMap || {}, fxRack: st.fxRack ?? null });
   const wrapped = upsertBankPatch(createBank({ patches: [] }), patch, { category: patch.metadata?.category || 'Modular', axolotiPortable: portable }).patches[0];
   if (bank && !bank.isBuiltIn && /\.(abdbank|abdmodbank)$/i.test(bank.relPath || '')) {
     const limit = Number(bank.slotLimit) || MODULAR_SLOT_LIMIT;
@@ -186,7 +190,6 @@ export async function saveCurrentRackToBank({ bank, getRackState, driver, refres
 export async function deleteModularBank({ bank, driver, refresh, setStatus }) {
   if (!bank || bank.isBuiltIn) { setStatus?.('Factory banks are read-only'); return false; }
   await (driver.deleteItem || driver.deleteFile)?.(bank.relPath);
-  await refresh?.();
-  setStatus?.(`Deleted ${bank.name}`);
+  await refresh?.(); setStatus?.(`Deleted ${bank.name}`);
   return true;
 }

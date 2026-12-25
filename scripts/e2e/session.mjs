@@ -18,7 +18,7 @@ export const FIXTURES = path.join(ROOT, 'specs', 'fixtures');
 export const NM_SAMPLES = path.join(ROOT, 'docs', 'temp', 'nm_samples');
 export const MODULES_DIR = path.join(ROOT, 'specs', 'modules');
 // Un puerto por fichero; cada uno se puede pisar con su ABDM_E2E_PORT_*.
-export const PORTS = Object.freeze({ drop: 5399, app: 5401, imports: 5402, rackEdit: 5403, selection: 5404, surfaces: 5405 });
+export const PORTS = Object.freeze({ drop: 5399, app: 5401, imports: 5402, rackEdit: 5403, selection: 5404, surfaces: 5405, fxRack: 5408 });
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

@@ -1,0 +1,8 @@
+{
+  "schema": "abd.wasmBuildMeta.v1",
+  "productId": "abdmodular",
+  "wasmFile": "WebUI/src/wasm/abdm_dsp.wasm",
+  "wasmSha256": "9af78c7dae5242eb4c8873692fac417130e2e9501bf8d530bbfca6645c9d001a",
+  "dspSourcesSha256": "78cd860b1a76af0585fa91b17ead44955c9f7db47f4d8bd552e9ee8dedfdc6bb",
+  "sharedCommit": "49ac04b1"
+}

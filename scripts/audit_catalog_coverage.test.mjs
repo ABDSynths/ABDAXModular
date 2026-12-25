@@ -9,30 +9,30 @@ import { auditCatalog, formatMarkdown, formatReport, DEFAULT_PATHS, HELP_FILES, 
 
 const audit = auditCatalog();
 
-test('el catalogo activo tiene 234 modulos con parametros', () => {
-  assert.equal(audit.total, 234);
+test('el catalogo activo tiene 235 modulos con parametros', () => {
+  assert.equal(audit.total, 235);
   assert.ok(audit.totalParams > 0);
-  assert.equal(audit.modules.length, 234);
-  assert.equal(new Set(audit.modules.map((module) => module.id)).size, 234);
+  assert.equal(audit.modules.length, 235);
+  assert.equal(new Set(audit.modules.map((module) => module.id)).size, 235);
 });
 
 test('ModuleSpecs.gen.h cubre el 100% de modulos y ParamId', () => {
   assert.deepEqual(audit.missing.moduleSpecs.modules, []);
   assert.deepEqual(audit.missing.moduleSpecs.params, []);
   assert.equal(audit.coverage.moduleSpecs.params, audit.totalParams);
-  assert.equal(audit.coverage.moduleSpecs.modules, 234);
+  assert.equal(audit.coverage.moduleSpecs.modules, 235);
 });
 
 test('wasmSync.mjs cubre el 100% de MODULE_ID_TO_ENUM y PARAM_KEY_TO_ID', () => {
   assert.deepEqual(audit.missing.wasmSync.modules, []);
   assert.deepEqual(audit.missing.wasmSync.params, []);
   assert.equal(audit.coverage.wasmSync.params, audit.totalParams);
-  assert.equal(audit.coverage.wasmSync.modules, 234);
+  assert.equal(audit.coverage.wasmSync.modules, 235);
 });
 
-test('las fichas ES/EN cubren los 234 modulos con sus cuatro campos', () => {
+test('las fichas ES/EN cubren los 235 modulos con sus cuatro campos', () => {
   assert.deepEqual(audit.missing.help, []);
-  assert.equal(audit.coverage.help.modules, 234);
+  assert.equal(audit.coverage.help.modules, 235);
   for (const module of audit.modules) {
     assert.ok(module.help.file, `${module.id}: ficha ausente`);
     assert.deepEqual(module.help.missingLangs, [], `${module.id}: faltan textos en ${module.help.missingLangs}`);
@@ -58,7 +58,7 @@ test('las fichas tienen las claves y los idiomas esperados', () => {
 
 test('las miniaturas se reportan por modulo y cuadran con el recuento', () => {
   assert.equal(audit.missing.thumbs.length, audit.total - audit.coverage.thumbs.modules);
-  assert.equal(audit.coverage.thumbs.total, 234);
+  assert.equal(audit.coverage.thumbs.total, 235);
   for (const id of audit.missing.thumbs) {
     assert.equal(fs.existsSync(path.join(DEFAULT_PATHS.thumbsDir, `${id}.webp`)), false, `${id}: el webp si existe`);
   }

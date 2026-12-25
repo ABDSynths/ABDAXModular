@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createFormatImporterRegistry } from '../../ABDBankManager/packages/workspace/src/index.js';
+import { base64ToBytes, createFormatImporterRegistry, parseAbdbankBytes } from '../../ABDBankManager/packages/workspace/src/index.js';
 import {
   MODULAR_BUILT_IN_BANKS,
   MODULAR_SLOT_LIMIT,
@@ -14,6 +14,7 @@ import {
   swapModularUserPresets,
   updateModularUserPreset,
 } from '../WebUI/src/ui/modularBankIoAdapter.mjs';
+import { makeModularOnOpenBackup } from '../WebUI/src/ui/modularUnifiedBankBackup.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -93,8 +94,45 @@ test('modularBankIoAdapter handles user .abdbank CRUD, slotLimit enforcement, an
   assert.equal(rows[1].name, 'Renamed First');
   assert.equal(rows[1].isFavorite, true);
 
+  const editedZip = parseAbdbankBytes(base64ToBytes(driver.files.get(relPath)), 'test.abdbank');
+  assert.equal(editedZip.manifest.packaging, 'workspace');
+  assert.ok(editedZip.manifest.revision >= 4);
+
   // Factory bank delete refused; user bank delete succeeds
   assert.equal(await deleteModularBank({ bank: { relPath: '__builtin__/factory_essentials', name: 'Factory', isBuiltIn: true }, driver, setStatus }), false);
   assert.equal(await deleteModularBank({ bank: userBank, driver, setStatus }), true);
   assert.equal(driver.files.has(relPath), false);
+});
+
+test('saveCurrentRackToBank conserva fxRack al guardar el patch del rack', async () => {
+  const driver = createMemDriver();
+  const relPath = await createNewModularBank({ driver, setStatus: () => {} });
+  const specsById = new Map([
+    ['fx_rack_io', JSON.parse(fs.readFileSync(path.join(ROOT, 'specs', 'modules', 'fx_rack_io.module.json'), 'utf8'))],
+  ]);
+  const fxRack = { version: 1, ownerInstanceId: 'fx1', chassis: { topology: 3, slotCount: 8, limiterEnabled: true, limiterCeilingDb: -0.2, slots: [] } };
+  const getRackState = () => ({
+    patchMeta: { name: 'Rack Patch' }, specsById,
+    modules: [{ instanceId: 'fx1', moduleId: 'fx_rack_io', params: {} }], cables: [], macroMap: {}, fxRack,
+  });
+  const bank = { relPath, name: 'Rack User Bank', slotLimit: MODULAR_SLOT_LIMIT, isBuiltIn: false };
+  await saveCurrentRackToBank({ bank, getRackState, driver, setStatus: () => {} });
+  const rows = await readModularBankPatches(driver, bank);
+  assert.equal(rows.length, 1);
+  const saved = rows[0].patchData.patch.fxRack;
+  assert.equal(saved.ownerInstanceId, 'fx1');
+  assert.equal(saved.chassis.topology, 3);
+  assert.equal(saved.chassis.limiterEnabled, true);
+  assert.equal(saved.chassis.slots.length, 8);
+});
+
+test('makeModularOnOpenBackup returns a function bound to abd-modular scopeModels', () => {
+  const onOpenBackup = makeModularOnOpenBackup({
+    driver: { listTree: async () => ({ ok: true, items: [] }) },
+    scopeModels: ['abd-modular'],
+    modelCatalog: [{ modelId: 'abd-modular', brand: 'ABDSynths', modelName: 'ABDModular' }],
+    locale: 'es',
+    refresh: async () => {},
+  });
+  assert.equal(typeof onOpenBackup, 'function');
 });

@@ -18,6 +18,13 @@ const stubEl = () => ({
   append(...nodes) { this.children.push(...nodes); this.childElementCount = this.children.length; },
   appendChild(node) { this.children.push(node); this.childElementCount = this.children.length; return node; },
 });
+export class FxFaceplateModal { open() {} close() {} destroy() {} }
+export const getFxDescriptor = (algoId) => ({
+  algoId, name: algoId, presets: ['Preset 0', 'Preset 1', 'Preset 2', 'Preset 3'],
+  params: algoId === 'zita'
+    ? [{ key: 'decay' }, { key: 'damp' }, { key: 'size' }, { key: 'preDelay' }, { key: 'lowCut' }]
+    : [{ key: 'drive' }, { key: 'tone' }, { key: 'bias' }, { key: 'level' }],
+});
 export const createPortJack = () => stubEl();
 export const createPortSocket = () => ({ el: stubEl(), jack: stubEl(), labelEl: stubEl() });
 export const createUnitRackShell = () => ({

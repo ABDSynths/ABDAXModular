@@ -6,14 +6,16 @@
 import '@abdsynths/shared/styles/components/modal-dialog.css';
 import '@abdsynths/shared/components/BankManager/unifiedBank.css';
 import { openUniversalBankManager } from '@abdsynths/shared/components';
+import { makeModularOnOpenBackup } from './modularUnifiedBankBackup.mjs';
+import { getModelContract } from '@abdsynths/shared/bank-manager-contracts';
 import { createWorkspaceStorageDriver } from '@abdsynths/shared/utils/BanksStorage/index.js';
 import eurorackCoverUrl from '@abdsynths/shared/assets/models/generic-eurorack.webp';
 import {
-  bytesToBase64,
   classifyBank,
   createFormatImporterRegistry,
   encodeCoverToWebpDataUrl,
   scanWorkspace,
+  smartImportFiles,
 } from '@abdsynths/bank-manager-workspace';
 import {
   MODULAR_BUILT_IN_BANKS,
@@ -46,6 +48,7 @@ export function createModularUnifiedBankController({
   const scopeModels = ['abd-modular'];
   const driver = customDriver || createWorkspaceStorageDriver();
   const registry = createFormatImporterRegistry();
+  const modularContract = getModelContract('abd-modular');
 
   const builtInBanks = MODULAR_BUILT_IN_BANKS.map((b) => ({
     relPath: `__builtin__/${b.id}`,
@@ -73,13 +76,11 @@ export function createModularUnifiedBankController({
     }
   };
 
-  const importFilesToInbox = async (files) => {
-    const list = Array.from(files || []);
-    for (const f of list) {
-      await driver.writeFileAtomic(`_inbox/${f.name}`, bytesToBase64(new Uint8Array(await f.arrayBuffer())), 'base64');
-    }
+  const importFiles = async (files) => {
+    const res = await smartImportFiles({ files, driver, registry, modelCatalog, scopeModels, activeModelId: 'abd-modular' });
     await refresh();
-    if (list.length) setStatus(`Imported ${list.length} file(s)`);
+    if (res.imported.length === 1 && res.imported[0]?.relPath) await handle?.modal?.selectBank?.(res.imported[0].relPath);
+    if (res.summary) setStatus(res.summary);
   };
 
   const open = () => {
@@ -93,7 +94,7 @@ export function createModularUnifiedBankController({
       zeroIframe: true,
       lockModel: true,
       hardwareTargets: [],
-      hardwareContracts: [],
+      hardwareContracts: modularContract ? [modularContract] : [],
       modelCatalog,
       modelCoverUrl: eurorackCoverUrl,
       models: [{ id: 'abd-modular', name: 'ABDSynths — ABDModular' }],
@@ -127,17 +128,17 @@ export function createModularUnifiedBankController({
         return rel;
       },
       onDeleteBank: (bank) => deleteModularBank({ bank, driver, refresh, setStatus }),
-      onExportBank: (bank, presets) => exportModularBank({ bank, presets, setStatus }),
+      onExportBank: (bank, presets) => exportModularBank({ driver, bank, presets, setStatus }),
       onExportPreset: (preset, slotIdx) => exportModularPreset({ preset, slotIdx, setStatus }),
       onEditPreset: (bank, slotIdx, patchUpdate) => updateModularUserPreset({ bank, slotIdx, patchUpdate, driver, refresh, setStatus }),
       onSwapPresets: (bank, fromIdx, toIdx) => swapModularUserPresets({ bank, fromIdx, toIdx, driver, refresh, setStatus }),
-      onDropFiles: importFilesToInbox,
+      onDropFiles: importFiles,
       onImport: () => new Promise((resolve) => {
         const inp = document.createElement('input');
         inp.type = 'file';
         inp.multiple = true;
-        inp.accept = '.abdbank,.abdmodbank,.json,.abdmod';
-        inp.onchange = async () => { await importFilesToInbox(inp.files); resolve(); };
+        inp.accept = '.zip,.abdbank,.abdmodbank,.json,.abdmod';
+        inp.onchange = async () => { await importFiles(inp.files); resolve(); };
         inp.click();
       }),
       onSaveProperties: async (payload, bank) => {
@@ -170,6 +171,7 @@ export function createModularUnifiedBankController({
         await refresh();
       },
       onClose: () => { handle = null; },
+      onOpenBackup: makeModularOnOpenBackup({ driver, scopeModels, modelCatalog, locale, refresh }),
     });
     refresh();
   };

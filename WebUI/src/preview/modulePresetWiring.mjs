@@ -9,6 +9,7 @@ import { listPresetFiles, readPresetFile, savePresetFile } from '../io/presetFil
 import { createPresetPicker } from '../ui/presetPicker.mjs';
 import { loadModulePreset, saveModulePreset } from './moduleEditActions.mjs';
 import { appendSelection, buildSelectionPreset, pruneSelection, validateSelection } from './selectionPreset.mjs';
+import { createFxRackPresetHandlers } from './fxRackPresetWiring.mjs';
 
 /** Aviso correspondiente a un preset de modulo rechazado. */
 const presetFailure = (notify, res) => {
@@ -21,7 +22,7 @@ const presetFailure = (notify, res) => {
 export function createModulePresetWiring({
   allModules, specsById, commit, notify,
   getBridge, getWorkingDirectory, buildCurrentPatch, loadPatchData, getPatchName,
-  getCables, getSelectionIds, selectModules,
+  getCables, getSelectionIds, selectModules, getFxRack, commitFxRack,
 } = {}) {
   let picker = null;
   const presetPicker = () => (picker ??= createPresetPicker());
@@ -125,6 +126,9 @@ export function createModulePresetWiring({
       if (!res.ok) return notify?.(t('ctx.presetInvalid', { reason: res.detail }), 'error');
       loadPatchData?.(JSON.stringify(res.preset.patch), { fileName, mode: 'replace' });
       notify?.(t('ctx.presetLoaded', { file: fileName }), 'success');
+    }),
+    ...createFxRackPresetHandlers({
+      allModules, notify, getPatchName, getFxRack, commitFxRack, writePreset, openStoredPreset,
     }),
   };
 }

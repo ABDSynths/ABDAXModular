@@ -2,7 +2,10 @@
 // logica de negocio vive en moduleEditActions y los presets en modulePresetWiring.
 
 import { t } from '../i18n/abdmI18n.mjs';
-import { cablesToDelete, duplicateModule, duplicateModuleWithInputCables, duplicateModules, initModule, randomizeModule, toggleModuleBypass, toggleModulesBypass, withoutModules } from './moduleEditActions.mjs';
+import { cablesToDelete, duplicateModule, duplicateModuleWithInputCables, duplicateModules, initModule, randomizeModule, toggleFxRackBypassModule, toggleModuleBypass, toggleModulesBypass, withoutModules } from './moduleEditActions.mjs';
+import { planFxRackRemoval } from './fxRackRemoval.mjs';
+import { createFxRackLimiterWiring } from './fxRackLimiterWiring.mjs';
+import { isFxRackModuleId } from '../io/fxRackPatch.mjs';
 import { createModulePresetWiring } from './modulePresetWiring.mjs';
 import { createSelectionWiring } from './selectionWiring.mjs';
 import { mountRackSelection } from './rackSelection.mjs';
@@ -25,6 +28,7 @@ export const deferredModuleEditHandlers = (ref) => Object.fromEntries(DELEGATED.
 export function createModuleEditWiring({
   mountEl, allModules, specsById, registerPorts, portTypes, cableManager,
   commit, notify, getBridge, getWorkingDirectory, buildCurrentPatch, loadPatchData, getPatchName, onInsertAt, onSelectionChange, onSetModuleSample,
+  macroMap, audioCtrl, getFxRack, setFxRack, confirmFxRackRemoval, commitFxRack,
 } = {}) {
   const lastModuleId = { current: null };
   // Browser de modulos en hueco (el arrastre con modificador ya lo instala app.mjs antes de attach).
@@ -36,6 +40,11 @@ export function createModuleEditWiring({
 
   // Copia el modulo (opcionalmente con sus cables de entrada) en una sola entrada de historial.
   const duplicate = (id, withInputCables) => {
+    const src = allModules.find((m) => m.instanceId === id);
+    if (isFxRackModuleId(src?.moduleId)) {
+      notify?.(t('fxRack.singleOnly'), 'warning');
+      return null;
+    }
     const res = withInputCables
       ? duplicateModuleWithInputCables(id, allModules, specsById, cableManager?.cablesArray ?? [])
       : { clone: duplicateModule(id, allModules, specsById), cables: [] };
@@ -56,25 +65,45 @@ export function createModuleEditWiring({
     getCables: () => cableManager?.cablesArray ?? [],
     getCableSamples: () => sampleRenderedCables(cableManager),
     onSelectionChange,
-    onDelete: ({ modules, cables }) => {
-      const doomed = cablesToDelete(cableManager?.cablesArray ?? [], { modules, cables });
-      const keep = withoutModules(allModules, modules);
-      if (!doomed.length && keep.length === allModules.length) return null;
-      const label = `borrar ${modules.length} modulos${cables.length ? ` + ${cables.length} cables` : ''}`;
-      return commit?.(label, () => {
-        for (const cableId of doomed) cableManager?.disconnectCable?.(cableId);
-        if (keep.length !== allModules.length) { allModules.length = 0; allModules.push(...keep); }
-        selection.setCables([]);
-        selection.setSelection([]);
-        return doomed;
-      });
-    },
+    onDelete: ({ modules, cables }) => removeModules({
+      ids: modules, cables,
+      label: `borrar ${modules.length} modulos${cables.length ? ` + ${cables.length} cables` : ''}`,
+    }),
   });
   if (selection) mountEl.__abdmRackSelection = selection;
 
+  // Borrado unico para el boton del modulo y la seleccion multiple: un solo paso de historial.
+  async function removeModules({ ids = [], cables = [], label = 'borrar' } = {}) {
+    const targets = ids.filter((id) => allModules.some((m) => m.instanceId === id));
+    const doomed = cablesToDelete(cableManager?.cablesArray ?? [], { modules: targets, cables });
+    if (!targets.length && !doomed.length) return null;
+    const plan = planFxRackRemoval(getFxRack?.() ?? null, allModules, targets);
+    if (plan.needsConfirm && !(await confirmFxRackRemoval?.())) return null;
+    return commit?.(label, () => {
+      for (const id of targets) {
+        for (let i = 1; i <= 16; i++) {
+          if (macroMap?.[`macro_${i}`]?.instanceId === id) { delete macroMap[`macro_${i}`]; audioCtrl?.assignMacro?.(i, '', '', '', -1); }
+        }
+      }
+      for (const cableId of doomed) cableManager?.disconnectCable?.(cableId);
+      const keep = withoutModules(allModules, targets);
+      if (keep.length !== allModules.length) { allModules.length = 0; allModules.push(...keep); }
+      if (targets.length) setFxRack?.(plan.nextFxRack);
+      selection?.setCables([]);
+      selection?.setSelection([]);
+      return doomed.length ? doomed : targets;
+    });
+  }
+
   const onDuplicateSelection = () => {
-    const ids = selection?.ids?.() ?? [];
+    let ids = selection?.ids?.() ?? [];
     if (!ids.length) return null;
+    const fxIds = ids.filter((id) => isFxRackModuleId(allModules.find((m) => m.instanceId === id)?.moduleId));
+    if (fxIds.length) {
+      notify?.(t('fxRack.singleOnly'), 'warning');
+      ids = ids.filter((id) => !fxIds.includes(id));
+      if (!ids.length) return null;
+    }
     return commit?.(`duplicar ${ids.length} modulos`, () => {
       const clones = duplicateModules(ids, allModules, specsById);
       if (!clones.length) return null;
@@ -87,7 +116,8 @@ export function createModuleEditWiring({
   };
 
   return {
-    ...createModulePresetWiring({ allModules, specsById, commit, notify, getBridge, getWorkingDirectory, buildCurrentPatch, loadPatchData, getPatchName, getCables: () => cableManager?.cablesArray ?? [], getSelectionIds: () => selection?.ids?.() ?? [], selectModules: (ids) => selection?.setSelection?.(ids) }),
+    ...createModulePresetWiring({ allModules, specsById, commit, notify, getBridge, getWorkingDirectory, buildCurrentPatch, loadPatchData, getPatchName, getCables: () => cableManager?.cablesArray ?? [], getSelectionIds: () => selection?.ids?.() ?? [], selectModules: (ids) => selection?.setSelection?.(ids), getFxRack, commitFxRack }),
+    ...createFxRackLimiterWiring({ getModules: () => allModules, getFxRack, commitFxRack }),
     onInitModule: (id) => commit?.(`init ${id}`, () => initModule(id, allModules, specsById)),
     onLoadModuleSample: (id) => {
       const inp = document.createElement('input');
@@ -133,6 +163,12 @@ export function createModuleEditWiring({
       if (sel.length && (!id || sel.includes(id))) return commit?.('bypass seleccion', () => toggleModulesBypass(sel, allModules));
       return id ? commit?.(`bypass ${id}`, () => toggleModuleBypass(id, allModules)) : null;
     },
+    onToggleFxRackBypass: () => commit?.('bypass total fx rack', () => {
+      const res = toggleFxRackBypassModule(allModules);
+      if (!res) return null;
+      audioCtrl?.setParam?.(res.owner.instanceId, res.owner.moduleId, 'bypass', res.bypass);
+      return res.owner;
+    }),
     onRandomizeModule: (id) => commit?.(`randomize ${id}`, () => randomizeModule(id, allModules, specsById)),
     // Randomize-all usa el mismo camino por modulo y deja una sola entrada de historial.
     onRandomizeAll: () => commit?.('randomize all', () => {
@@ -158,5 +194,6 @@ export function createModuleEditWiring({
     getLastModuleId: () => lastModuleId.current,
     getSelectionIds: () => selection?.ids?.() ?? [],
     onDuplicateSelection,
+    onRemoveModule: (id) => removeModules({ ids: [id], label: `borrar ${id}` }),
   };
 }

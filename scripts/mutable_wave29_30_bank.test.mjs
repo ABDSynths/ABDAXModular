@@ -25,7 +25,7 @@ const idsIn = (entry) => new Set(entry.patch.rack.modules.map((m) => m.moduleId)
 const moduleIn = (entry, moduleId) => entry.patch.rack.modules.find((m) => m.moduleId === moduleId);
 
 test('Oleada29/30 bank: schema + SHA-256 + hygiene + catalogo', () => {
-  assert.equal(catalog.size, 234); assert.equal(rawBank.format, 'abdmodbank'); assert.equal(rawBank.schemaVersion, 1); assert.equal(bank.patches.length, 4);
+  assert.equal(catalog.size, 235); assert.equal(rawBank.format, 'abdmodbank'); assert.equal(rawBank.schemaVersion, 1); assert.equal(bank.patches.length, 4);
   assert.deepEqual(validateBank(rawBank, bankSchema), []); assert.equal(rawText.includes('\r'), false); assert.equal(rawText.charCodeAt(0) === 0xfeff, false);
   assert.ok(rawBank.metadata.name && rawBank.metadata.author); assert.ok(rawBank.metadata.createdAt && rawBank.metadata.modifiedAt);
   for (const entry of rawBank.patches) {
