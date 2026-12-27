@@ -2,7 +2,7 @@
 
 > **Última actualización:** 2026-12-08
 > **Repositorio:** `https://github.com/ajabadia/ABDAXModular.git` (rama `main`)
-> **Fase actual:** **Fases 1, 2 y 4 completadas**; **Fase 3 en expansión** (`190` módulos verificados en `specs/modules/`, `ctest` `2/2`, `npm test` `585/585`, WASM y JUCE Standalone/VST3 compilando).
+> **Fase actual:** **Fases 1, 2, 3 y 4 completadas** (`235` módulos en `specs/modules/`, `ctest` + `ABDAXModular_DrySmoke`, WASM y plugin nativo `0 % JUCE` vía `ABDShared::PluginWrapper`).
 
 ---
 
@@ -10,11 +10,11 @@
 
 - [x] **Motor C++20 Dual (Nativo + WASM — `Source/DSP/`, `Source/Plugin/`, `Wasm/`):**
   - Núcleo `JUCE-free` (`PortBus` `1..16` ch, `CompiledGraph`, `GraphEngine` con swap RCU lock-free, `ModularSession`, `Routing.h`, `Polyphony.h` `1..16` voces, `AbdmWasmBridge` C ABI).
-  - **190 módulos** compilando en MSVC (Standalone + VST3), `ctest` headless (`2/2`, incluyendo `ABDAXModular_Core_Tests` `66/66` y `ZeroAlloc_Benchmark` con `allocs=0`) y **WASM** (`Wasm/build_wasm.bat`).
+  - **235 módulos** compilando en MSVC (`0 % JUCE` vía `ABDShared::PluginWrapper`: CLAP, VST3, VST2, AUv2, Standalone), `ctest` headless y **WASM** (`Wasm/build_wasm.bat`).
   - **Oleada 28 Mutable Instruments MIT-limpia:** `mi_plaits` vendorizado (`plaits::Voice`, 24 motores), `mi_warps`, `mi_marbles`, `mi_tides`, `mi_ripples` y `mi_grids` (patrones propios `constexpr` MIT en `Wave28GridsPatterns.{h,cpp}`, `0` restos GPLv3 en `Source/`).
   - **Oleada 29 `Wave33MutableModules`:** `mi_stages`, `mi_blades`, `mi_streams`; `desktop_only`, MIT, `float`-only, `0` allocs en `process()`, `201` módulos / `693` parámetros, `WAVE33_ZERO_ALLOC probe=ok modules=3 allocs=0`.
   - **Oleada 30 `Wave34MutableModules`:** `mi_elements`, `mi_frames`, `mi_edges`, `mi_peaks`; `desktop_only`, MIT sin GPL v3, `float`-only, `0` allocs en `process()`, `205` módulos / `721` parámetros, `WAVE34_ZERO_ALLOC probe=ok modules=4 allocs=0`.
-  - **Ruteo multipuerto, `midi_out` real y paquetes dinámicos:** buses Main + Aux, cola SPSC CC, drain MIDI Out en WASM y JUCE, y handler nativo `loadWorkingDirModules` conectado en `BridgeNative.mjs` + `PluginEditor.cpp`.
+  - **Ruteo multipuerto, `midi_out` real y paquetes dinámicos:** buses Main + Aux, cola SPSC CC, drain MIDI Out en WASM y plugin nativo (`ABDShared::PluginWrapper`), y handler `loadWorkingDirModules` conectado en `BridgeNative.mjs`.
 - [x] **Shell `ABDShared`, Pipeline de Drop, Nord Modular `.pch`, i18n y Carátulas `"ui"` (`WebUI/`):**
   - Pipeline único `fileDropPipeline.mjs` (`.abdmod`, `.abdmodbank`, `.axp`, `.axs`, `.pd`, `.pch`) + `Alt+drop` append + `HistoryManager` (`Deshacer`) + `noticeService.mjs` + `loadErrorsPanel.mjs` en el Audit Drawer.
   - **Importador Nord Modular G1 (`.pch`):** `pchImporter.mjs` + `pchCables.mjs` + `pchTables.mjs` (`100 %` de los `28.931` `.pch` con módulos cubiertos tras mapear los `19` `typeId` pendientes; `28.879/28931` importan en dry-run con `6.78 %` pérdida de cables), modal `Archivo -> Importar Nord Modular (.pch)...`, y auditoría sobre `50.681` `.pch` (`scripts/nm_archive_audit.mjs` + `docs/nord-modular-top-faltantes.md` + `docs/nord-modular-library-uso.md`).

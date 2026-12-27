@@ -9,7 +9,7 @@ Hoja de ruta por fases de **`ABDAXModular`** (`https://github.com/ajabadia/ABDAX
 - [x] VerificaciÃ³n de hardware Axoloti Core rev1.2 (8 MB SDRAM) y toolchain Ksoloti 1.1.0 (`docs/01`).
 - [x] MediciÃ³n del contrato de ficheros `.axp` y `.axo` sobre 3.168 objetos reales (`docs/02`).
 - [x] Postmortem de `ABDOmegaUnified` (`docs/03`) y auditorÃ­a cuantitativa de 106.506 lÃ­neas aislando cÃ³digo limpio para rescate (`docs/08`).
-- [x] DefiniciÃ³n de stack C++20 (`JUCE-free` en `Source/DSP/`) + **JUCE 9.0.3** (`D:/desarrollos/juce`) + **`WebView2`** + `ABDShared` + `ISoundEngine` + compilaciÃ³n dual **WASM / AudioWorklet** (`docs/07`, `docs/15`).
+- [x] DefiniciÃ³n de stack C++20 (`JUCE-free` en `Source/DSP/`) + **migrado posteriormente a `ABDShared::PluginWrapper` (`0 % JUCE`, `CHOC WebView`, `CLAP/VST3/VST2/AUv2/Standalone`)** + `ABDShared` + `ISoundEngine` + compilaciÃ³n dual **WASM / AudioWorklet** (`docs/07`, `docs/15`). *(Nota: las menciones a JUCE 9.0.3 / `WebView2` en hitos previos son registro histórico anterior a la migración `ADR-010`.)*
 - [x] Cierre de visiÃ³n y formatos (`docs/05`, `docs/09`â€“`docs/15`):
   - **`.module.json`** (evoluciÃ³n de `omega-schema-v7`/`.acemm`), **`.abdmod`** (con soporte `normalled: true`) y **`.abdmodbank`**.
   - PolifonÃ­a por cables estilo VCV (`1..16` canales; 1 voz activa en Fase 1), **1 cable mÃ¡ximo por entrada**, *fan-out* libre en salidas + `mixer`.
@@ -27,7 +27,7 @@ Hoja de ruta por fases de **`ABDAXModular`** (`https://github.com/ajabadia/ABDAX
 **Definition of Done:** `ABDAXModular` suena en tiempo real tanto en **VST3/Standalone (JUCE 9.0.3 + `WebView2`)** como en el **navegador vÃ­a `start.bat` (WASM + `AudioWorklet` + WebMIDI)** usando el mismo grafo C++20, con el shell estÃ¡ndar `ABDShared` (`SynthNavBar`, `AboutDialog`, teclado `@abdsynths/midi-keyb`, `OverlayFocus`), paleta para aÃ±adir/borrar mÃ³dulos, Undo/Redo, guardado `.abdmod` y exportaciÃ³n `.axp` / `.pd`.
 
 - [x] **1.1 Infraestructura Dual (`CMake` Nativo + `Wasm` + Workspace `pnpm` + i18n):**
-  - [x] `DspSources.cmake` + `CMakeLists.txt` completo (`ABDAXModular_Core`, `ABDAXModular_Tests`, `ABDAXModular_Benchmarks`, y target nativo `ABDAXModular` **VST3 + Standalone** con **JUCE 9.0.3** + `WebView2` estÃ¡tico + `ABDAXModular_WebUI` `BinaryData` desde `WebUI/dist`).
+  - [x] `DspSources.cmake` + `CMakeLists.txt` completo (`ABDAXModular_Core`, `ABDAXModular_Tests`, `ABDAXModular_Benchmarks`, y target nativo `ABDModular` **0 % JUCE** vía `ABDShared::PluginWrapper` en `dry/CMakeLists.txt`).
   - [x] Alta de `ABDModular` en `pnpm-workspace.yaml` + `package.json` + `vite.config.mjs` + **i18n reactivo en 2 capas** (`@abdsynths/shared/i18n` + `WebUI/src/i18n/abdmI18n.mjs` y `locales/{en,es}.mjs`).
   - [x] Objetivo `Wasm/CMakeLists.txt` + `Wasm/build_wasm.bat` (`emsdk`) compilando `WebUI/src/wasm/abdm_dsp.{js,wasm}` + `WebUI/src/wasm/abdmWorklet.js` + `WebUI/src/bridge/BridgeWasm.mjs`.
 - [x] **1.2 Motor de Grafo Modular C++20 (RCU Lock-Free, Macros VST3, Resiliencia `ABDMCx0x`):**
