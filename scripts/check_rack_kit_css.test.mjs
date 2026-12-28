@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ABDM_RACK_KIT = path.join(path.resolve(HERE, '..'), 'WebUI', 'src', 'rack-kit');
-const SHARED_RACK_KIT = path.resolve(HERE, '..', '..', 'ABDShared', 'Styles', 'rack-kit');
+const SHARED_RACK_KIT = path.resolve(HERE, '..', '..', 'ABDShared', 'Assets', 'styles', 'rack-kit');
 
 const CSS_FILES = [
   'styles/index.css',
