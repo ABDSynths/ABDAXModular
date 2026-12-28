@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/IModuleDsp.h"
-#include "Primitives/abd_wavefolder.hpp"
+#include <DspPrimitives/abd_wavefolder.hpp>
 
 #include <array>
 #include <cstdint>

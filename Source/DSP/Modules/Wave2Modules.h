@@ -3,7 +3,7 @@
 #include "Core/IModuleDsp.h"
 #include <array>
 #include <atomic>
-#include "Primitives/abd_slew.hpp"
+#include <DspPrimitives/abd_slew.hpp>
 
 #include <array>
 #include <cstdint>
