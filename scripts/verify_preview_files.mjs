@@ -14,6 +14,7 @@ const mjs = [
   'app.mjs',
   'historyManager.mjs',
   'autoFaceplate.mjs',
+  'autoFaceplateDiscrete.mjs',
   'uiFaceplate.mjs',
   'uiWidgets.mjs',
   'workingDirModules.mjs',
@@ -62,6 +63,7 @@ const extraMjs = [
 const css = [
   'preview.css',
   'settings.css',
+  'autoFaceplateControls.css',
   'fxRackDockCSS.css',
 ];
 

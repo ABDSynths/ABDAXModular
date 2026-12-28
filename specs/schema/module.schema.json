@@ -98,7 +98,8 @@
             { "required": ["step"] },
             { "required": ["exponent"] },
             { "required": ["units"] },
-            { "required": ["choices"] }
+            { "required": ["choices"] },
+            { "required": ["widget"] }
           ]
         }
       },
@@ -117,6 +118,7 @@
         "step": { "type": "number", "exclusiveMinimum": 0 },
         "exponent": { "type": "number", "exclusiveMinimum": 0 },
         "units": { "type": "string" },
+        "widget": { "enum": ["knob", "segmented", "toggle"] },
         "choices": {
           "type": "array",
           "minItems": 1,

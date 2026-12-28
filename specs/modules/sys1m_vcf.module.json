@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "sys1m_vcf",
   "metadata": {
-    "name": "Roland SYS-1m VCF",
+    "name": "SYS-1m VCF",
     "family": "filter",
     "version": "1.0.0",
     "description": "Filtro ZDF/TPT Ladder 24/12 dB con HPF en serie, entrada EXT IN y modulación CV/LFO del Roland SYSTEM-1m.",
@@ -14,8 +14,19 @@
     "cutoff": { "label": "Cutoff", "min": 0, "max": 1, "default": 0.75, "step": 0.01, "units": "" },
     "resonance": { "label": "Resonance", "min": 0, "max": 1, "default": 0.15, "step": 0.01, "units": "" },
     "hpf": { "label": "HPF", "min": 0, "max": 1, "default": 0.0, "step": 0.01, "units": "" },
-    "slope": { "label": "Slope", "min": 0, "max": 1, "default": 0, "step": 1, "units": "", "labels": ["-24 dB", "-12 dB"] },
-    "cv_amt": { "label": "CV Amt", "min": -1, "max": 1, "default": 0.5, "step": 0.01, "units": "" }
+    "cv_amt": { "label": "CV Amt", "min": -1, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "slope": {
+      "label": "Slope",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 1,
+      "widget": "segmented",
+      "choices": [
+        { "label": "-24 dB", "value": 0 },
+        { "label": "-12 dB", "value": 1 }
+      ]
+    }
   },
   "ports": [
     { "id": "in", "label": "IN", "direction": "in", "type": "audio" },

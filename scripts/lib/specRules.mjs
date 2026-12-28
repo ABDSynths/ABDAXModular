@@ -9,6 +9,7 @@ export const PROFILES = Object.freeze(['portable', 'visual_thru', 'visual_tap', 
 export const PORT_DIRECTIONS = Object.freeze(['in', 'out']);
 export const PORT_TYPES = Object.freeze(['audio', 'cv', 'gate', 'trig']);
 export const TELEMETRY_KINDS = Object.freeze(['scalar', 'led', 'scope_tap']);
+export const PARAM_WIDGETS = Object.freeze(['knob', 'segmented', 'toggle']);
 export const GRID_STEP_PX = 5;
 export const DEFAULT_TEXT_MAX_LENGTH = 128;
 export const MAX_TEXT_LENGTH = 1024;
@@ -58,7 +59,7 @@ function checkChoices(param, where, rangeOk, fail) {
 
 // Parametro de texto (tipo "text"): sin min/max ni opciones; solo label, default y maxLength.
 function checkTextParam(param, where, fail) {
-  for (const key of ['min', 'max', 'step', 'exponent', 'units', 'choices']) {
+  for (const key of ['min', 'max', 'step', 'exponent', 'units', 'choices', 'widget']) {
     if (param[key] !== undefined) fail(`${where}.${key}`, 'no aplica a un parametro de texto');
   }
   if (typeof param.default !== 'string') fail(`${where}.default`, 'se esperaba texto');
@@ -97,6 +98,7 @@ export function checkParams(params, fail) {
     if (param.step !== undefined && (!isNumber(param.step) || param.step <= 0)) fail(`${where}.step`, 'debe ser un numero mayor que 0');
     if (param.exponent !== undefined && (!isNumber(param.exponent) || param.exponent <= 0)) fail(`${where}.exponent`, 'debe ser un numero mayor que 0');
     if (param.units !== undefined && typeof param.units !== 'string') fail(`${where}.units`, 'se esperaba texto');
+    if (param.widget !== undefined && !PARAM_WIDGETS.includes(param.widget)) fail(`${where}.widget`, `debe ser knob, segmented o toggle: ${String(param.widget)}`);
     if (param.choices !== undefined) checkChoices(param, where, rangeOk, fail);
     if (param.maxLength !== undefined) fail(`${where}.maxLength`, 'solo aplica a un parametro de texto');
   }

@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "sys1m_scatter",
   "metadata": {
-    "name": "Roland SYS-1m Scatter",
+    "name": "SYS-1m SCAT",
     "family": "fx",
     "version": "1.0.0",
     "description": "Procesador rítmico AIRA Scatter de 16 pasos (gate, stutter 1/32, reverse, half/up-pitch y glitch) del Roland SYSTEM-1.",
@@ -11,7 +11,26 @@
     "rack": { "hp": 8 }
   },
   "params": {
-    "type": { "label": "Type", "min": 0, "max": 10, "default": 1, "step": 1, "units": "" },
+    "type": {
+      "label": "Type",
+      "min": 0,
+      "max": 10,
+      "default": 1,
+      "step": 1,
+      "choices": [
+        { "label": "OFF", "value": 0 },
+        { "label": "T1", "value": 1 },
+        { "label": "T2", "value": 2 },
+        { "label": "T3", "value": 3 },
+        { "label": "T4", "value": 4 },
+        { "label": "T5", "value": 5 },
+        { "label": "T6", "value": 6 },
+        { "label": "T7", "value": 7 },
+        { "label": "T8", "value": 8 },
+        { "label": "T9", "value": 9 },
+        { "label": "T10", "value": 10 }
+      ]
+    },
     "depth": { "label": "Depth", "min": 0, "max": 10, "default": 5, "step": 1, "units": "" },
     "bpm": { "label": "BPM", "min": 40, "max": 240, "default": 120, "step": 1, "units": "bpm" }
   },

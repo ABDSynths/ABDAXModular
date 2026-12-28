@@ -59,6 +59,7 @@ void Sys1mOscModule::setParam(spec::ParamId param, float value) noexcept
         case spec::ParamId::sys1m_osc_variant: extended_ = (value >= 0.5f); break;
         case spec::ParamId::sys1m_osc_range: rangeIdx_ = std::clamp(static_cast<int>(std::lround(value)), 0, 5); break;
         case spec::ParamId::sys1m_osc_color: color_ = std::clamp(value, 0.0f, 1.0f); break;
+        case spec::ParamId::sys1m_osc_coarse: coarseSemi_ = std::clamp(value, -11.0f, 11.0f); break;
         case spec::ParamId::sys1m_osc_fine: fineCents_ = std::clamp(value, -100.0f, 100.0f); break;
         case spec::ParamId::sys1m_osc_xmod: xmod_ = std::clamp(value, 0.0f, 1.0f); break;
         default: break;
@@ -76,6 +77,7 @@ void Sys1mOscModule::process(const ProcessContext& ctx, const PortBus* inputs, P
     lastChannels_ = channels;
 
     const float rangeOct = static_cast<float>(rangeIdx_ - 3);
+    const float coarseOct = coarseSemi_ / 12.0f;
     const float fineOct = fineCents_ / 1200.0f;
     for (std::uint32_t ch = 0; ch < channels; ++ch)
     {
@@ -89,7 +91,7 @@ void Sys1mOscModule::process(const ProcessContext& ctx, const PortBus* inputs, P
             if (syncSig > 0.0f && prevSync_[ch] <= 0.0f) o.forceSyncReset(0.0f);
             prevSync_[ch] = syncSig;
 
-            const float freqHz = kC4Hz * std::pow(2.0f, std::clamp(vOct + rangeOct + fineOct, -5.0f, 6.0f));
+            const float freqHz = kC4Hz * std::pow(2.0f, std::clamp(vOct + rangeOct + coarseOct + fineOct, -5.0f, 6.0f));
             bool wrap = false;
             float frac = 0.0f, sub1 = 0.0f, sub2 = 0.0f;
             const float out = o.processSample(freqHz, wave_, extended_, std::clamp(color_ + colCv * 0.5f, 0.0f, 1.0f),

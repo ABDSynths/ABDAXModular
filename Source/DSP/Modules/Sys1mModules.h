@@ -29,6 +29,7 @@ private:
     bool extended_{false};
     int rangeIdx_{3};
     float color_{0.0f};
+    float coarseSemi_{0.0f};
     float fineCents_{0.0f};
     float xmod_{0.0f};
     std::uint32_t lastChannels_{1};

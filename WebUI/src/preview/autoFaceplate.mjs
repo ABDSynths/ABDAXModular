@@ -3,6 +3,7 @@ import { renderUiControls, buildPlateVars, moduleDisplayName } from './uiFacepla
 import { appendTelemetryWidget } from './uiWidgets.mjs';
 import { portLabel, t } from '../i18n/abdmI18n.mjs';
 import { el, toNorm, clampVal, fromNorm, formatParamValue, buildTextControl, buildKnobControl } from './autoFaceplateControls.mjs';
+import { buildSegmentedControl, buildToggleControl } from './autoFaceplateDiscrete.mjs';
 import { createFxRackLimiterControls } from './fxRackLimiterControls.mjs';
 
 export { toNorm, formatParamValue };
@@ -57,6 +58,8 @@ export function renderModuleChassis({ spec, instance, macroByParam, onParamChang
         appendTelemetryWidget(spec.id, controls);
         for (const [paramId, def] of Object.entries(spec.params)) {
             if (def.type === 'text') controls.append(buildTextControl(instance.instanceId, paramId, def, instance.textParams?.[paramId], onTextParamChange));
+            else if (def.widget === 'segmented' && def.choices?.length >= 2) controls.append(buildSegmentedControl(instance.instanceId, paramId, def, instance.params?.[paramId], macroByParam?.[paramId] || 0, onParamChange, onParamContextMenu));
+            else if (def.widget === 'toggle') controls.append(buildToggleControl(instance.instanceId, paramId, def, instance.params?.[paramId], macroByParam?.[paramId] || 0, onParamChange, onParamContextMenu));
             else controls.append(buildKnobControl(instance.instanceId, paramId, def, instance.params?.[paramId], macroByParam?.[paramId] || 0, onParamChange, onParamContextMenu));
         }
     }

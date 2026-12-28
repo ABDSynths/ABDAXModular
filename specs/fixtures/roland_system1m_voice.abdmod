@@ -15,18 +15,18 @@
     "rackSkin": "industrial"
   },
   "rack": {
-    "rowWidthHp": 84,
+    "rowWidthHp": 86,
     "modules": [
       { "instanceId": "m_midi", "moduleId": "midi_cv", "row": 0, "hpPos": 0, "params": { "channel": 0, "bend_range": 2, "voices": 4 } },
-      { "instanceId": "m_osc1", "moduleId": "sys1m_osc", "row": 0, "hpPos": 6, "params": { "wave": 0, "variant": 0, "range": 3, "color": 0.25, "fine": 0, "xmod": 0 } },
-      { "instanceId": "m_osc2", "moduleId": "sys1m_osc", "row": 0, "hpPos": 18, "params": { "wave": 3, "variant": 0, "range": 3, "color": 0.4, "fine": 7, "xmod": 0 } },
+      { "instanceId": "m_osc1", "moduleId": "sys1m_osc", "row": 0, "hpPos": 6, "params": { "wave": 0, "variant": 0, "range": 3, "color": 0.25, "coarse": 0, "fine": 0, "xmod": 0 } },
+      { "instanceId": "m_osc2", "moduleId": "sys1m_osc", "row": 0, "hpPos": 18, "params": { "wave": 3, "variant": 0, "range": 3, "color": 0.4, "coarse": 0, "fine": 7, "xmod": 0 } },
       { "instanceId": "m_lfo", "moduleId": "sys1m_lfo", "row": 0, "hpPos": 30, "params": { "wave": 0, "rate": 0.35, "fade": 0.0, "bipolar": 1 } },
-      { "instanceId": "m_mix", "moduleId": "mixer", "row": 0, "hpPos": 38, "params": { "gain_1": 0.75, "gain_2": 0.55, "gain_3": 0.35, "gain_4": 0.0, "master": 0.85, "dc_coupling": 0 } },
-      { "instanceId": "m_vcf", "moduleId": "sys1m_vcf", "row": 0, "hpPos": 46, "params": { "cutoff": 0.65, "resonance": 0.28, "hpf": 0.0, "slope": 0, "cv_amt": 0.55 } },
-      { "instanceId": "m_adsr", "moduleId": "adsr", "row": 0, "hpPos": 56, "params": { "attack": 0.01, "decay": 0.35, "sustain": 0.75, "release": 0.3 } },
-      { "instanceId": "m_vca", "moduleId": "vca", "row": 0, "hpPos": 64, "params": { "gain": 0.85, "cv_amount": 1.0, "curve": 0 } },
-      { "instanceId": "m_scat", "moduleId": "sys1m_scatter", "row": 0, "hpPos": 70, "params": { "type": 0, "depth": 0, "bpm": 120 } },
-      { "instanceId": "m_out", "moduleId": "audio_out", "row": 0, "hpPos": 78, "params": { "level": 0.85, "pan": 0.0, "limiter": 1 } }
+      { "instanceId": "m_mix", "moduleId": "mixer", "row": 0, "hpPos": 40, "params": { "gain_1": 0.75, "gain_2": 0.55, "gain_3": 0.35, "gain_4": 0.0, "master": 0.85, "dc_coupling": 0 } },
+      { "instanceId": "m_vcf", "moduleId": "sys1m_vcf", "row": 0, "hpPos": 48, "params": { "cutoff": 0.65, "resonance": 0.28, "hpf": 0.0, "slope": 0, "cv_amt": 0.55 } },
+      { "instanceId": "m_adsr", "moduleId": "adsr", "row": 0, "hpPos": 58, "params": { "attack": 0.01, "decay": 0.35, "sustain": 0.75, "release": 0.3 } },
+      { "instanceId": "m_vca", "moduleId": "vca", "row": 0, "hpPos": 66, "params": { "gain": 0.85, "cv_amount": 1.0, "curve": 0 } },
+      { "instanceId": "m_scat", "moduleId": "sys1m_scatter", "row": 0, "hpPos": 72, "params": { "type": 0, "depth": 0, "bpm": 120 } },
+      { "instanceId": "m_out", "moduleId": "audio_out", "row": 0, "hpPos": 80, "params": { "level": 0.85, "pan": 0.0, "limiter": 1 } }
     ]
   },
   "cables": [
