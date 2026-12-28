@@ -1,0 +1,179 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sys1m_pitch",
+  "metadata": {
+    "name": "SYS-1m PITCH",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Control de voz del Roland SYSTEM-1m: cantidad de envolvente de pitch, portamento, modo de voz, legato, bend, transpose y nivel master.",
+    "tags": [
+      "pitch",
+      "voice",
+      "portamento",
+      "roland",
+      "system-1m",
+      "aira"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 10
+    }
+  },
+  "params": {
+    "env_depth": {
+      "label": "P.Env Depth",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 0.01,
+      "units": "st"
+    },
+    "portamento": {
+      "label": "Porta",
+      "min": 0,
+      "max": 1.15,
+      "default": 0,
+      "step": 0.01,
+      "units": "s"
+    },
+    "voice_mode": {
+      "label": "Voice",
+      "min": 0,
+      "max": 2,
+      "default": 0,
+      "step": 1,
+      "widget": "segmented",
+      "choices": [
+        {
+          "label": "Poly",
+          "value": 0
+        },
+        {
+          "label": "Mono",
+          "value": 1
+        },
+        {
+          "label": "Unison",
+          "value": 2
+        }
+      ]
+    },
+    "legato": {
+      "label": "Legato",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 1,
+      "widget": "toggle",
+      "choices": [
+        {
+          "label": "Off",
+          "value": 0
+        },
+        {
+          "label": "On",
+          "value": 1
+        }
+      ]
+    },
+    "bend": {
+      "label": "Bend",
+      "min": 0,
+      "max": 24,
+      "default": 2,
+      "step": 1,
+      "tier": "expanded",
+      "units": "st"
+    },
+    "transpose": {
+      "label": "Transpose",
+      "min": -24,
+      "max": 24,
+      "default": 0,
+      "step": 1,
+      "tier": "expanded",
+      "units": "st"
+    },
+    "pan": {
+      "label": "Pan",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "step": 0.01,
+      "tier": "expanded",
+      "units": "pan"
+    },
+    "volume": {
+      "label": "Volume",
+      "min": 0,
+      "max": 100,
+      "default": 78.7,
+      "step": 0.01,
+      "tier": "expanded",
+      "units": "%"
+    },
+    "tempo_sync": {
+      "label": "Tempo Sync",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 1,
+      "widget": "toggle",
+      "tier": "expanded",
+      "choices": [
+        {
+          "label": "Off",
+          "value": 0
+        },
+        {
+          "label": "On",
+          "value": 1
+        }
+      ]
+    },
+    "mod_assign": {
+      "label": "Mod Asgn",
+      "min": 0,
+      "max": 6,
+      "default": 0,
+      "step": 1,
+      "widget": "segmented",
+      "tier": "expanded",
+      "choices": [
+        {
+          "label": "LPF",
+          "value": 0
+        },
+        {
+          "label": "HPF",
+          "value": 1
+        },
+        {
+          "label": "RES",
+          "value": 2
+        },
+        {
+          "label": "CLR",
+          "value": 3
+        },
+        {
+          "label": "PORT",
+          "value": 4
+        },
+        {
+          "label": "CRSH",
+          "value": 5
+        },
+        {
+          "label": "XMOD",
+          "value": 6
+        }
+      ]
+    }
+  },
+  "ports": [],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

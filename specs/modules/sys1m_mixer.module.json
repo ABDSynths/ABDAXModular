@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sys1m_mixer",
+  "metadata": {
+    "name": "SYS-1m MIXER",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Mezclador de OSC 1, OSC 2, Sub y Noise con selector de octava de Sub y tipo de ruido del Roland SYSTEM-1m.",
+    "tags": [
+      "mixer",
+      "utility",
+      "roland",
+      "system-1m",
+      "aira",
+      "sub",
+      "noise"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 10
+    }
+  },
+  "params": {
+    "osc1": {
+      "label": "OSC 1",
+      "min": 0,
+      "max": 100,
+      "default": 66.1,
+      "step": 0.01,
+      "units": "%"
+    },
+    "osc2": {
+      "label": "OSC 2",
+      "min": 0,
+      "max": 100,
+      "default": 0,
+      "step": 0.01,
+      "units": "%"
+    },
+    "sub": {
+      "label": "Sub",
+      "min": 0,
+      "max": 100,
+      "default": 0,
+      "step": 0.01,
+      "units": "%"
+    },
+    "noise": {
+      "label": "Noise",
+      "min": 0,
+      "max": 100,
+      "default": 0,
+      "step": 0.01,
+      "units": "%"
+    },
+    "sub_type": {
+      "label": "Sub Oct",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 1,
+      "widget": "segmented",
+      "choices": [
+        {
+          "label": "-2 Oct",
+          "value": 0
+        },
+        {
+          "label": "-1 Oct",
+          "value": 1
+        }
+      ]
+    },
+    "noise_type": {
+      "label": "Noise",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 1,
+      "widget": "segmented",
+      "choices": [
+        {
+          "label": "Pink",
+          "value": 0
+        },
+        {
+          "label": "White",
+          "value": 1
+        }
+      ]
+    }
+  },
+  "ports": [
+    {
+      "id": "osc1_in",
+      "label": "OSC 1 IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "osc2_in",
+      "label": "OSC 2 IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "sub_in",
+      "label": "SUB IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "noise_in",
+      "label": "NOISE IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "ext_in",
+      "label": "EXT IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "mix_out",
+      "label": "MIX OUT",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

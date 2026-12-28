@@ -22,28 +22,12 @@
     }
   },
   "params": {
-    "level": {
-      "label": "Level",
-      "min": 0,
-      "max": 1,
-      "default": 0.85,
-      "step": 0.01,
-      "units": ""
-    },
-    "cv_amt": {
-      "label": "Env Amt",
-      "min": 0,
-      "max": 1,
-      "default": 1,
-      "step": 0.01,
-      "units": ""
-    },
     "tone": {
       "label": "Tone",
       "min": -100,
       "max": 100,
       "default": 0,
-      "step": 1,
+      "step": 0.01,
       "units": "%"
     },
     "crusher": {
@@ -51,8 +35,17 @@
       "min": 0,
       "max": 100,
       "default": 0,
-      "step": 1,
+      "step": 0.01,
       "units": "%"
+    },
+    "level_db": {
+      "label": "Level",
+      "min": -19.8,
+      "max": 4.8,
+      "default": 0,
+      "step": 0.01,
+      "tier": "expanded",
+      "units": "dB"
     }
   },
   "ports": [
@@ -63,26 +56,14 @@
       "type": "audio"
     },
     {
-      "id": "amp_cv",
-      "label": "AMP ENV",
+      "id": "amp_env_in",
+      "label": "AMP ENV IN",
       "direction": "in",
       "type": "cv"
     },
     {
-      "id": "tone_cv",
-      "label": "TONE CV",
-      "direction": "in",
-      "type": "cv"
-    },
-    {
-      "id": "crusher_cv",
-      "label": "CRUSH CV",
-      "direction": "in",
-      "type": "cv"
-    },
-    {
-      "id": "out",
-      "label": "OUT",
+      "id": "main_out",
+      "label": "MAIN OUT",
       "direction": "out",
       "type": "audio"
     }
