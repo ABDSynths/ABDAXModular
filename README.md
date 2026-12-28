@@ -1,6 +1,6 @@
 # ABDAXModular
 
-> Sintetizador modular virtual de la suite **ABDSynths** (**JUCE 9.0.3** + **`WebView2`** + **`ABDShared`**), con estética Eurorack/Moog/Doepfer en filas `3U` dinámicas, cables polifónicos estilo VCV, edición de carátulas in-situ, cajón oculto de auditoría Monaco y exportación inteligente a **Axoloti/Ksoloti (`.axp`)** y **Pure Data (`.pd`)**.
+> Sintetizador modular virtual de la suite **ABDSynths** (**C++20 `0 % JUCE`** sobre **`ABDShared::PluginWrapper`** + **`CHOC WebView`** + **`ABDShared`** + **WASM `AudioWorklet`**), con estética Eurorack/Moog/Doepfer en filas `3U` dinámicas, cables polifónicos estilo VCV, edición de carátulas in-situ, cajón oculto de auditoría Monaco y exportación inteligente a **Axoloti/Ksoloti (`.axp`)** y **Pure Data (`.pd`)**.
 
 - **Repositorio oficial:** [github.com/ajabadia/ABDAXModular](https://github.com/ajabadia/ABDAXModular.git)
 - **Estado:** **Fases 1, 2 y 4 completadas; Fase 3 en expansión (`131` módulos / `470` parámetros — 2026-12-04).** Motor C++20 dual (**JUCE 9.0.3 VST3 + Standalone `WebView2`** y **WASM `AudioWorklet` + `WebMIDI`**) con `81` módulos `portable` para Ksoloti/Axoloti, `48` `desktop_only` y `2` `visual_thru`; `SynthNavBar`, `@abdsynths/midi-keyb`, superficies `ABDMCx0x` (`16 Pads`, `ChordMemory`, `Arpeggiator`, `PianoRoll`, `PerformanceDeck` + MIDI Learn), **16 Macros VST3**, `SettingsModal` (`workingDirectory` + carga dinámica de módulos), `BankManager` (`factory_essentials` + `ksoloti_portable_showcase`, `15` patches en `specs/fixtures/`), **Drag & Drop universal** (`.abdmod`, `.abdmodbank`, `.axp`, `.axs`, `.pd`), exportación/importación `.axp` y `.pd` con round-trip, **Cajón Monaco** web-only lazy-load (`Ctrl+Alt+M`) y carátulas `"ui"` conectadas con `ABDOmegaEditor`.
@@ -74,8 +74,8 @@ El intento anterior (`ABDOmegaUnified`) demostró que las primitivas gráficas y
 | # | Decisión | Motivo |
 |---|---|---|
 | D1 | Identidad y repo propio: **`ABDAXModular`** (`ajabadia/ABDAXModular`) | Sigue el patrón de repos independientes de cada sintetizador en `ABDSynths` |
-| D2 | **JUCE 9.0.3** (`D:/desarrollos/juce`) + C++20 + **`ABDShared/Code`** | Un único motor nativo (**VST3 + Standalone**) + `ISoundEngine` apoyado en el DSP probado de la suite |
-| D3 | **Interfaz gráfica 100% `WebView2`** | `juce::WebBrowserComponent` (`Backend::webview2`) + `ABDShared::WebView2Bridge` + recursos desde memoria |
+| D2 | **C++20 `0 % JUCE` + `ABDShared::PluginWrapper`** *(migrado desde JUCE 9.0.3, `ADR-010`)* | Un único motor nativo (**CLAP / VST3 / VST2 / AUv2 / Standalone**) + `ISoundEngine` apoyado en el DSP probado de la suite |
+| D3 | **Interfaz gráfica 100% WebUI (`CHOC WebView` + WASM)** | Un solo frontend servido desde memoria (`embed_resources.py`) tanto en nativo (`PluginWrapper`) como en navegador (`AudioWorklet`) |
 | D4 | **Mueble Eurorack de `N` filas `3U` homogéneas dinámicas (sin `1U`)** | Elimina la complejidad y fallos de geometría `1U` vs `3U` (`RackRouter`/`forceUpper`) de Omega |
 | D5 | **Cables polifónicos estilo VCV (`1..16` canales)** | Fase 1 opera a 1 voz, pero el ABI y los buses ya soportan polifonía sin redibujar el patch |
 | D6 | **1 cable por entrada** (*fan-out* libre en salidas) + módulo `mixer` | Comportamiento idéntico a Eurorack real y mapeo 1:1 limpio a redes `<net>` de `.axp` |
@@ -87,6 +87,7 @@ El intento anterior (`ABDOmegaUnified`) demostró que las primitivas gráficas y
 | D12 | **Cumplimiento íntegro de `CALIDAD_Y_ESTANDARES_VST3.md` desde Día 1** | Grafo RCU sin liberación en audio, FIFOs `trivially_copyable`, benchmark `0 allocs` (`operator new`), `DspSources.cmake`, `AutoUpdater` y 440 Hz |
 | D13 | **Superficies externas de interpretación + compilación dual Nativo/WASM** | Teclado `@abdsynths/midi-keyb`, Pads, Arp, Chords, PianoRoll y `PerformanceDeck` fuera del rack sobre bus MIDI; mismo motor `JUCE-free` para VST3 y WASM + WebMIDI (`docs/15`) |
 | D14 | **Automatización VST3 por 16 Macros fijas + i18n 2 capas + resiliencia `ABDMCx0x`** | Evita parámetros VST3 dinámicos prohibidos por el estándar; aplica `I18N_MULTI_LANGUAGE_STANDARD`, `WebFrame v2`, DC-blocker 5 Hz y tests de invarianza SR/buffer (`docs/16`) |
+| D15 | **Alcance del conversor de patches (Fase 5)** | Mantiene y evoluciona los formatos modulares (`.axp` / `.pch` / `.pd` vía `WebUI/src/io/{axpImporter,pchImporter,pdImporter}.mjs` sobre el ruteo C++ `Source/DSP/Core/Routing.h` + `CompiledGraph`; sin clase C++ `PatchbayMatrix`, que es solo vista matricial WebUI) **y** explora la conversión de sintetizadores monolíticos de la suite a racks de módulos `.abdmod` |
 
 ---
 

@@ -30,6 +30,7 @@
 
 ## Siguientes pasos pendientes
 
-1. **Smoke test de audio real:** probar `ABDAXModular.exe` / `start.bat` con `mi_plaits` (24 motores), `mi_grids`, `mi_warps`, `brds_feedbackfm` y los módulos recientes (`cv_meter`, `tuner`, `user_sampler`, `poly_*`).
+1. **Decisión cerrada del conversor (Fase 5 / D15):** mantener los importadores modulares (`.axp`, `.pch`, `.pd` en `WebUI/src/io/{axpImporter,pchImporter,pdImporter}.mjs` sobre `Source/DSP/Core/Routing.h` + `CompiledGraph`, sin clase C++ `PatchbayMatrix`) y explorar además la conversión de sintes monolíticos de la suite a racks `.abdmod`.
+2. **Smoke test de audio real:** probar `ABDAXModular.exe` / `start.bat` con `mi_plaits` (24 motores), `mi_grids`, `mi_warps`, `brds_feedbackfm` y los módulos recientes (`cv_meter`, `tuner`, `user_sampler`, `poly_*`).
 2. **Nord Modular G1:** reducir las pérdidas de cables por pines sin mapear (`81.374` entre mapeados, p. ej. `#85 OscSlvFM`) y ampliar el mapeo de `[ParameterDump]`.
 3. **Roland AIRA Modular (`ROADMAP.md`):** medir `TORCIDO` y `FORMANT FILTER` con `abdaudiolab` sobre el hardware real y portar `SCOOPER`.
