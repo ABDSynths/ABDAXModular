@@ -8,6 +8,7 @@ export const MENU_LABELS = {
       dub_chord_echo: 'Dub Chord Echo', supersaw_trance_pad: 'Supersaw Trance Pad', west_coast_fold: 'West Coast Fold', cz_dwgs_keys: 'CZ DWGS Keys',
       vox_formant_choir: 'Vox Formant Choir', acid_sync_gate: 'Acid Sync Gate', additive_organ_bell: 'Additive Organ Bell', sync_duet_lead: 'Sync Duet Lead',
       generative_lfsr_perc: 'Generative LFSR Perc', ambient_pink_notch: 'Ambient Pink Notch', polyrhythm_counter_seq: 'Polyrhythm Counter Seq',
+      roland_system1m_voice: 'Roland SYSTEM-1m Voice',
     },
     openGroup: 'Abrir / Cargar...', saveGroup: 'Guardar...', importGroup: 'Importar...', banksGroup: 'Bancos...', exportGroup: 'Exportar...',
     open: 'Abrir Patch (.abdmod)...', save: 'Guardar Patch (.abdmod)', savePatchPreset: 'Guardar preset de patch...', loadPatchPreset: 'Cargar preset de patch...', saveSelection: 'Guardar seleccion...', loadSelection: 'Importar seleccion...', importAxp: 'Importar Ksoloti (.axp)...', importPd: 'Importar Pure Data (.pd)...', importPch: 'Importar Nord Modular (.pch)...',

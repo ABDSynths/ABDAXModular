@@ -196,6 +196,46 @@ void Sys1mLfoModule::process(const ProcessContext& ctx, const PortBus* inputs, P
     }
 }
 
+void Sys1mScatterModule::prepare(double sampleRate, std::uint32_t) noexcept { scatter_.prepare(sampleRate); }
+void Sys1mScatterModule::reset() noexcept { scatter_.reset(); }
+
+void Sys1mScatterModule::setParam(spec::ParamId param, float value) noexcept
+{
+    switch (param)
+    {
+        case spec::ParamId::sys1m_scatter_type: type_ = std::clamp(static_cast<int>(std::lround(value)), 0, 10); break;
+        case spec::ParamId::sys1m_scatter_depth: depth_ = std::clamp(static_cast<int>(std::lround(value)), 0, 10); break;
+        case spec::ParamId::sys1m_scatter_bpm: bpm_ = std::clamp(value, 40.0f, 240.0f); break;
+        default: break;
+    }
+}
+
+void Sys1mScatterModule::process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept
+{
+    if (!outputs) return;
+    const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
+    outputs[0].activeChannels = 1;
+    outputs[1].activeChannels = 1;
+    float bufL[kSubBlockSize]{};
+    float bufR[kSubBlockSize]{};
+    int depSum = 0;
+    for (std::uint32_t i = 0; i < n; ++i)
+    {
+        const float l = readPort(inputs, 0, 0, i);
+        const float r = inputs ? readPort(inputs, 1, 0, i) : l;
+        bufL[i] = l;
+        bufR[i] = (std::abs(r) > 1e-7f) ? r : l;
+        depSum += static_cast<int>(std::lround(readPort(inputs, 2, 0, i) * 5.0f));
+    }
+    const int effDepth = std::clamp(depth_ + (n > 0 ? depSum / static_cast<int>(n) : 0), 0, 10);
+    scatter_.processBlock(bufL, bufR, static_cast<int>(n), type_, effDepth, bpm_);
+    for (std::uint32_t i = 0; i < n; ++i)
+    {
+        outputs[0].data[0][i] = PortBus::sanitizeSample(bufL[i]);
+        outputs[1].data[0][i] = PortBus::sanitizeSample(bufR[i]);
+    }
+}
+
 std::shared_ptr<IModuleDsp> createSys1mModule(spec::ModuleId id)
 {
     switch (id)
@@ -203,6 +243,7 @@ std::shared_ptr<IModuleDsp> createSys1mModule(spec::ModuleId id)
         case spec::ModuleId::sys1m_osc: return std::make_shared<Sys1mOscModule>();
         case spec::ModuleId::sys1m_vcf: return std::make_shared<Sys1mVcfModule>();
         case spec::ModuleId::sys1m_lfo: return std::make_shared<Sys1mLfoModule>();
+        case spec::ModuleId::sys1m_scatter: return std::make_shared<Sys1mScatterModule>();
         default: return nullptr;
     }
 }

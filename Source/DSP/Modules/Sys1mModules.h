@@ -5,6 +5,7 @@
 #include <SynthEngines/Sys1m/Sys1mOscillator.h>
 #include <SynthEngines/Sys1m/Sys1mFilter.h>
 #include <SynthEngines/Sys1m/Sys1mModulators.h>
+#include <SynthEngines/Sys1m/Sys1mScatter.h>
 
 #include <array>
 #include <cstdint>
@@ -68,6 +69,22 @@ private:
     float fade01_{0.0f};
     bool bipolar_{true};
     float prevSync_{0.0f};
+};
+
+class Sys1mScatterModule final : public IModuleDsp
+{
+public:
+    spec::ModuleId id() const noexcept override { return spec::ModuleId::sys1m_scatter; }
+    void prepare(double sampleRate, std::uint32_t maxBlockSize) noexcept override;
+    void reset() noexcept override;
+    void setParam(spec::ParamId param, float value) noexcept override;
+    void process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept override;
+
+private:
+    abd::sys1m::dsp::Sys1mScatter scatter_{};
+    int type_{1};
+    int depth_{5};
+    float bpm_{120.0f};
 };
 
 std::shared_ptr<IModuleDsp> createSys1mModule(spec::ModuleId id);

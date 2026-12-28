@@ -6,7 +6,7 @@
     "family": "filter",
     "version": "1.0.0",
     "description": "Filtro ZDF/TPT Ladder 24/12 dB con HPF en serie, entrada EXT IN y modulación CV/LFO del Roland SYSTEM-1m.",
-    "tags": ["filter", "vcf", "roland", "system-1m", "acb", "zdf", "hpf"],
+    "tags": ["filter", "vcf", "roland", "system-1m", "aira", "acb", "zdf", "hpf"],
     "defaultSkin": "industrial",
     "rack": { "hp": 10 }
   },

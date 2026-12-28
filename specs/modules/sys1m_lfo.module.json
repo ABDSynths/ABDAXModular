@@ -6,7 +6,7 @@
     "family": "lfo",
     "version": "1.0.0",
     "description": "LFO de 6 ondas (incluyendo S&H y CHAOS), Fade Time y rango hasta 196 Hz con Sync del Roland SYSTEM-1m.",
-    "tags": ["lfo", "mod", "roland", "system-1m", "chaos", "acb"],
+    "tags": ["lfo", "mod", "roland", "system-1m", "aira", "chaos", "acb"],
     "defaultSkin": "industrial",
     "rack": { "hp": 8 }
   },

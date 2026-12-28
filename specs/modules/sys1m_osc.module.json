@@ -6,7 +6,7 @@
     "family": "osc",
     "version": "1.0.0",
     "description": "Oscilador ACB de 12 formas de onda (6 Standard + 6 Extended), Color, Sub -1/-2 Oct, Cross Mod y Hard Sync del Roland SYSTEM-1m.",
-    "tags": ["osc", "roland", "system-1m", "acb", "supersaw", "sync", "sub"],
+    "tags": ["osc", "roland", "system-1m", "aira", "acb", "supersaw", "sync", "sub"],
     "defaultSkin": "industrial",
     "rack": { "hp": 12 }
   },

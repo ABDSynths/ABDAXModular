@@ -11,6 +11,7 @@ export function buildAbdmMenus(state = {}) {
         ['dub_chord_echo', 111], ['supersaw_trance_pad', 112], ['west_coast_fold', 113], ['cz_dwgs_keys', 114],
         ['vox_formant_choir', 115], ['acid_sync_gate', 116], ['additive_organ_bell', 117], ['sync_duet_lead', 118],
         ['generative_lfsr_perc', 119], ['ambient_pink_notch', 120], ['polyrhythm_counter_seq', 121],
+        ['roland_system1m_voice', 122],
       ].map(([value, id]) => ({ id, label: t(`menu.file.ex.${value}`), action: 'loadExample', value })),
     },
     { separator: true },
