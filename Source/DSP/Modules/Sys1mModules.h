@@ -73,6 +73,7 @@ private:
     int wave_{0};
     float rate01_{0.35f};
     float fade01_{0.0f};
+    bool keyTrig_{false};
     bool bipolar_{true};
     float prevSync_{0.0f};
 };

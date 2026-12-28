@@ -180,6 +180,7 @@ void Sys1mLfoModule::setParam(spec::ParamId param, float value) noexcept
         case spec::ParamId::sys1m_lfo_wave: wave_ = std::clamp(static_cast<int>(std::lround(value)), 0, 5); break;
         case spec::ParamId::sys1m_lfo_rate: rate01_ = std::clamp(value, 0.0f, 1.0f); break;
         case spec::ParamId::sys1m_lfo_fade: fade01_ = std::clamp(value, 0.0f, 1.0f); break;
+        case spec::ParamId::sys1m_lfo_key_trig: keyTrig_ = (value >= 0.5f); break;
         case spec::ParamId::sys1m_lfo_bipolar: bipolar_ = (value >= 0.5f); break;
         default: break;
     }
@@ -196,7 +197,7 @@ void Sys1mLfoModule::process(const ProcessContext& ctx, const PortBus* inputs, P
     {
         const float rateCv = readPort(inputs, 0, 0, i);
         const float syncSig = readPort(inputs, 1, 0, i);
-        if (syncSig > 0.5f && prevSync_ <= 0.5f) lfo_.trigger(true);
+        if (syncSig > 0.5f && prevSync_ <= 0.5f) lfo_.trigger(keyTrig_);
         prevSync_ = syncSig;
         const float rateHz = sys1mLfoHz(std::clamp(rate01_ + 0.5f * rateCv, 0.0f, 1.0f));
         const float val = lfo_.nextSample(wave_, rateHz, fadeSec);

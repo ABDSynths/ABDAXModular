@@ -10,6 +10,7 @@ export const PORT_DIRECTIONS = Object.freeze(['in', 'out']);
 export const PORT_TYPES = Object.freeze(['audio', 'cv', 'gate', 'trig']);
 export const TELEMETRY_KINDS = Object.freeze(['scalar', 'led', 'scope_tap']);
 export const PARAM_WIDGETS = Object.freeze(['knob', 'segmented', 'toggle']);
+export const PARAM_TIERS = Object.freeze(['basic', 'expanded']);
 export const GRID_STEP_PX = 5;
 export const DEFAULT_TEXT_MAX_LENGTH = 128;
 export const MAX_TEXT_LENGTH = 1024;
@@ -99,6 +100,7 @@ export function checkParams(params, fail) {
     if (param.exponent !== undefined && (!isNumber(param.exponent) || param.exponent <= 0)) fail(`${where}.exponent`, 'debe ser un numero mayor que 0');
     if (param.units !== undefined && typeof param.units !== 'string') fail(`${where}.units`, 'se esperaba texto');
     if (param.widget !== undefined && !PARAM_WIDGETS.includes(param.widget)) fail(`${where}.widget`, `debe ser knob, segmented o toggle: ${String(param.widget)}`);
+    if (param.tier !== undefined && !PARAM_TIERS.includes(param.tier)) fail(`${where}.tier`, `debe ser basic o expanded: ${String(param.tier)}`);
     if (param.choices !== undefined) checkChoices(param, where, rangeOk, fail);
     if (param.maxLength !== undefined) fail(`${where}.maxLength`, 'solo aplica a un parametro de texto');
   }

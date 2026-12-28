@@ -119,6 +119,7 @@
         "exponent": { "type": "number", "exclusiveMinimum": 0 },
         "units": { "type": "string" },
         "widget": { "enum": ["knob", "segmented", "toggle"] },
+        "tier": { "enum": ["basic", "expanded"] },
         "choices": {
           "type": "array",
           "minItems": 1,

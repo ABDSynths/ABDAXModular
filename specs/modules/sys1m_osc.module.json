@@ -12,7 +12,7 @@
   },
   "params": {
     "color": { "label": "Color", "min": 0, "max": 1, "default": 0.0, "step": 0.01, "units": "" },
-    "color_mod": { "label": "Color CV", "min": -1, "max": 1, "default": 0.5, "step": 0.01, "units": "" },
+    "color_mod": { "label": "Color CV", "min": -1, "max": 1, "default": 0.5, "step": 0.01, "units": "", "tier": "expanded" },
     "coarse": { "label": "Coarse", "min": -11, "max": 11, "default": 0, "step": 1, "units": "st" },
     "fine": { "label": "Fine", "min": -100, "max": 100, "default": 0, "step": 1, "units": "ct" },
     "xmod": { "label": "Cross Mod", "min": 0, "max": 1, "default": 0.0, "step": 0.01, "units": "" },
@@ -60,7 +60,7 @@
         { "label": "EXT", "value": 1 }
       ]
     },
-    "ring": { "label": "Ring Mod", "min": 0, "max": 1, "default": 0, "step": 1, "widget": "toggle" }
+    "ring": { "label": "Ring Mod", "min": 0, "max": 1, "default": 0, "step": 1, "widget": "toggle", "tier": "expanded" }
   },
   "ports": [
     { "id": "v_oct", "label": "V/OCT", "direction": "in", "type": "cv" },
