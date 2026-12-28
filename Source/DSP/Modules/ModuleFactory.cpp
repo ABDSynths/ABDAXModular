@@ -45,6 +45,7 @@
 #include "Modules/Wave37PdDspModules.h"
 #include "Modules/Wave38MutableModules.h"
 #include "Modules/FxRackIoModule.h"
+#include "Modules/Sys1mModules.h"
 
 #include <algorithm>
 #include <cmath>
@@ -289,7 +290,9 @@ std::shared_ptr<IModuleDsp> createWave1Module(spec::ModuleId id)
         case spec::ModuleId::buttercoef3: return std::make_shared<Buttercoef3Module>();
         case spec::ModuleId::expr_audio: return std::make_shared<ExprAudioModule>();
         case spec::ModuleId::fx_rack_io: return std::make_shared<FxRackIoModule>();
-        default: return std::make_shared<PassThruDspModule>(id);
+        default:
+            if (auto m = createSys1mModule(id)) return m;
+            return std::make_shared<PassThruDspModule>(id);
     }
 }
 

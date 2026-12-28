@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sys1m_vcf",
+  "metadata": {
+    "name": "Roland SYS-1m VCF",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Filtro ZDF/TPT Ladder 24/12 dB con HPF en serie, entrada EXT IN y modulación CV/LFO del Roland SYSTEM-1m.",
+    "tags": ["filter", "vcf", "roland", "system-1m", "acb", "zdf", "hpf"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 10 }
+  },
+  "params": {
+    "cutoff": { "label": "Cutoff", "min": 0, "max": 1, "default": 0.75, "step": 0.01, "units": "" },
+    "resonance": { "label": "Resonance", "min": 0, "max": 1, "default": 0.15, "step": 0.01, "units": "" },
+    "hpf": { "label": "HPF", "min": 0, "max": 1, "default": 0.0, "step": 0.01, "units": "" },
+    "slope": { "label": "Slope", "min": 0, "max": 1, "default": 0, "step": 1, "units": "", "labels": ["-24 dB", "-12 dB"] },
+    "cv_amt": { "label": "CV Amt", "min": -1, "max": 1, "default": 0.5, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "in", "label": "IN", "direction": "in", "type": "audio" },
+    { "id": "ext_in", "label": "EXT IN", "direction": "in", "type": "audio" },
+    { "id": "cutoff_cv", "label": "CUTOFF CV", "direction": "in", "type": "cv" },
+    { "id": "lfo_in", "label": "LFO IN", "direction": "in", "type": "cv" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": { "profile": "desktop_only" }
+}

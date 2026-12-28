@@ -99,6 +99,7 @@ set(ABDM_CORE_DSP_SOURCES
     Source/DSP/Modules/Wave9ModulesPartC.cpp
     Source/DSP/Modules/PortModules.cpp
     Source/DSP/Modules/FxRackIoModule.cpp
+    Source/DSP/Modules/Sys1mModules.cpp
 )
 
 set(ABDM_SHARED_DSP_SOURCES

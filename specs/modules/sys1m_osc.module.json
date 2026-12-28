@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sys1m_osc",
+  "metadata": {
+    "name": "Roland SYS-1m OSC",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Oscilador ACB de 12 formas de onda (6 Standard + 6 Extended), Color, Sub -1/-2 Oct, Cross Mod y Hard Sync del Roland SYSTEM-1m.",
+    "tags": ["osc", "roland", "system-1m", "acb", "supersaw", "sync", "sub"],
+    "defaultSkin": "industrial",
+    "rack": { "hp": 12 }
+  },
+  "params": {
+    "wave": { "label": "Wave", "min": 0, "max": 5, "default": 0, "step": 1, "units": "", "labels": ["SAW", "SQR", "TRI", "S-SAW", "S-SQR", "S-TRI"] },
+    "variant": { "label": "Bank", "min": 0, "max": 1, "default": 0, "step": 1, "units": "", "labels": ["STD", "EXT"] },
+    "range": { "label": "Range", "min": 0, "max": 5, "default": 3, "step": 1, "units": "", "labels": ["64'", "32'", "16'", "8'", "4'", "2'"] },
+    "color": { "label": "Color", "min": 0, "max": 1, "default": 0.0, "step": 0.01, "units": "" },
+    "fine": { "label": "Fine", "min": -100, "max": 100, "default": 0, "step": 1, "units": "ct" },
+    "xmod": { "label": "Cross Mod", "min": 0, "max": 1, "default": 0.0, "step": 0.01, "units": "" }
+  },
+  "ports": [
+    { "id": "v_oct", "label": "V/OCT", "direction": "in", "type": "cv" },
+    { "id": "color_cv", "label": "COLOR CV", "direction": "in", "type": "cv" },
+    { "id": "xmod_in", "label": "XMOD IN", "direction": "in", "type": "audio" },
+    { "id": "sync_in", "label": "SYNC IN", "direction": "in", "type": "audio" },
+    { "id": "out", "label": "OUT", "direction": "out", "type": "audio" },
+    { "id": "sub_1", "label": "SUB -1", "direction": "out", "type": "audio" },
+    { "id": "sub_2", "label": "SUB -2", "direction": "out", "type": "audio" }
+  ],
+  "telemetry": [],
+  "export": { "profile": "desktop_only" }
+}
