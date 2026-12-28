@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0",
-  "id": "sys1m_osc1",
+  "id": "sys1m_osc",
   "metadata": {
-    "name": "SYS-1m OSC 1",
+    "name": "SYS-1m OSC",
     "family": "osc",
     "version": "1.0.0",
-    "description": "Oscilador 1 ACB de 12 formas de onda (6 Standard + 6 Extended), Color, Cross Mod y Hard Sync del Roland SYSTEM-1m.",
+    "description": "Oscilador ACB genérico de 12 formas de onda (6 Standard + 6 Extended), Color, Sub -1/-2 Oct, Cross Mod y Hard Sync del Roland SYSTEM-1m.",
     "tags": [
       "osc",
       "roland",
@@ -13,7 +13,8 @@
       "aira",
       "acb",
       "supersaw",
-      "sync"
+      "sync",
+      "sub"
     ],
     "defaultSkin": "industrial",
     "rack": {
@@ -24,18 +25,44 @@
     "color": {
       "label": "Color",
       "min": 0,
-      "max": 100,
+      "max": 1,
       "default": 0,
       "step": 0.01,
-      "units": "%"
+      "units": ""
+    },
+    "color_mod": {
+      "label": "Color CV",
+      "min": -1,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "tier": "expanded",
+      "units": ""
+    },
+    "coarse": {
+      "label": "Coarse",
+      "min": -11,
+      "max": 11,
+      "default": 0,
+      "step": 1,
+      "tier": "expanded",
+      "units": "st"
+    },
+    "fine": {
+      "label": "Fine",
+      "min": -100,
+      "max": 100,
+      "default": 0,
+      "step": 1,
+      "units": "ct"
     },
     "xmod": {
       "label": "Cross Mod",
       "min": 0,
-      "max": 100,
+      "max": 1,
       "default": 0,
       "step": 0.01,
-      "units": "%"
+      "units": ""
     },
     "wave": {
       "label": "Wave",
@@ -68,24 +95,6 @@
         {
           "label": "S-TRI",
           "value": 5
-        }
-      ]
-    },
-    "variant": {
-      "label": "Bank",
-      "min": 0,
-      "max": 1,
-      "default": 0,
-      "step": 1,
-      "widget": "segmented",
-      "choices": [
-        {
-          "label": "STD",
-          "value": 0
-        },
-        {
-          "label": "EXT",
-          "value": 1
         }
       ]
     },
@@ -123,36 +132,40 @@
         }
       ]
     },
-    "color_mod": {
-      "label": "Color CV",
+    "variant": {
+      "label": "Bank",
       "min": 0,
-      "max": 5,
+      "max": 1,
       "default": 0,
       "step": 1,
+      "widget": "segmented",
       "choices": [
         {
-          "label": "MAN",
+          "label": "STD",
           "value": 0
         },
         {
-          "label": "LFO",
+          "label": "EXT",
           "value": 1
+        }
+      ]
+    },
+    "ring": {
+      "label": "Ring Mod",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 1,
+      "widget": "toggle",
+      "tier": "expanded",
+      "choices": [
+        {
+          "label": "Off",
+          "value": 0
         },
         {
-          "label": "P.ENV",
-          "value": 2
-        },
-        {
-          "label": "F.ENV",
-          "value": 3
-        },
-        {
-          "label": "A.ENV",
-          "value": 4
-        },
-        {
-          "label": "SUB",
-          "value": 5
+          "label": "On",
+          "value": 1
         }
       ]
     }
@@ -165,14 +178,44 @@
       "type": "cv"
     },
     {
-      "id": "osc1_sync_in",
-      "label": "O1 SYNC IN",
+      "id": "color_cv",
+      "label": "COLOR CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "xmod_in",
+      "label": "XMOD IN",
       "direction": "in",
       "type": "audio"
     },
     {
-      "id": "osc1_out",
-      "label": "OSC 1 OUT",
+      "id": "sync_in",
+      "label": "SYNC IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "ring_in",
+      "label": "RING IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "sub_1",
+      "label": "SUB -1",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "sub_2",
+      "label": "SUB -2",
       "direction": "out",
       "type": "audio"
     }

@@ -5,7 +5,7 @@
     "name": "SYS-1m VCF",
     "family": "filter",
     "version": "1.0.0",
-    "description": "Filtro ZDF/TPT Ladder 24/12 dB con HPF en serie y modulación CV/LFO del Roland SYSTEM-1m.",
+    "description": "Filtro ZDF/TPT Ladder 24/12 dB con HPF en serie, entrada EXT IN y curvas calibradas LUT del Roland SYSTEM-1m.",
     "tags": [
       "filter",
       "vcf",
@@ -24,43 +24,53 @@
   "params": {
     "cutoff": {
       "label": "Cutoff",
-      "min": 20.59375,
-      "max": 21000,
-      "default": 21000,
+      "min": 0,
+      "max": 1,
+      "default": 0.75,
       "step": 0.01,
-      "units": "Hz"
+      "units": ""
     },
     "resonance": {
       "label": "Resonance",
       "min": 0,
-      "max": 100,
-      "default": 0,
+      "max": 1,
+      "default": 0.15,
       "step": 0.01,
-      "units": "%"
+      "units": ""
     },
     "hpf": {
       "label": "HPF",
-      "min": 10,
-      "max": 8600,
-      "default": 10,
+      "min": 0,
+      "max": 1,
+      "default": 0,
       "step": 0.01,
-      "units": "Hz"
+      "units": ""
     },
     "cv_amt": {
       "label": "CV Amt",
-      "min": -100,
-      "max": 100,
-      "default": 0,
+      "min": -1,
+      "max": 1,
+      "default": 0.5,
       "step": 0.01,
-      "units": "%"
+      "units": ""
+    },
+    "lfo_amt": {
+      "label": "LFO Amt",
+      "min": -1,
+      "max": 1,
+      "default": 0.25,
+      "step": 0.01,
+      "tier": "expanded",
+      "units": ""
     },
     "key_track": {
       "label": "Key",
-      "min": -100,
-      "max": 100,
+      "min": -1,
+      "max": 1,
       "default": 0,
       "step": 0.01,
-      "units": "%"
+      "tier": "expanded",
+      "units": ""
     },
     "slope": {
       "label": "Slope",
@@ -89,14 +99,26 @@
       "type": "audio"
     },
     {
-      "id": "filter_lfo_in",
-      "label": "FLT LFO IN",
+      "id": "ext_in",
+      "label": "EXT IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "cutoff_cv",
+      "label": "CUTOFF CV",
       "direction": "in",
       "type": "cv"
     },
     {
-      "id": "filter_env_in",
-      "label": "FLT ENV IN",
+      "id": "lfo_in",
+      "label": "LFO IN",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "v_oct",
+      "label": "V/OCT",
       "direction": "in",
       "type": "cv"
     },

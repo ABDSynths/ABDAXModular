@@ -16,28 +16,11 @@ inline float readPort(const PortBus* inputs, int portIdx, std::uint32_t ch, std:
     const std::uint32_t srcCh = (bus.activeChannels > 1 && ch < bus.activeChannels) ? ch : 0u;
     return PortBus::sanitizeSample(bus.data[srcCh][i]);
 }
-
-inline float sys1mLpfHz(float norm01) noexcept
-{
-    return 20.0f * std::pow(1000.0f, std::clamp(norm01, 0.0f, 1.0f));
-}
-
-inline float sys1mHpfHz(float norm01) noexcept
-{
-    const float u = std::clamp(norm01, 0.0f, 1.0f);
-    return (u <= 0.005f) ? 10.0f : 10.0f * std::pow(1200.0f, u);
-}
-
-inline float sys1mLfoHz(float norm01) noexcept
-{
-    return 0.05f * std::pow(3920.0f, std::clamp(norm01, 0.0f, 1.0f));
-}
 } // namespace
 
 void Sys1mOscModule::prepare(double sampleRate, std::uint32_t) noexcept
 {
-    for (std::size_t v = 0; v < kMaxPolyVoices; ++v)
-        osc_[v].prepare(sampleRate);
+    for (std::size_t v = 0; v < kMaxPolyVoices; ++v) osc_[v].prepare(sampleRate);
     reset();
 }
 
@@ -108,6 +91,8 @@ void Sys1mOscModule::process(const ProcessContext& ctx, const PortBus* inputs, P
 
 void Sys1mVcfModule::prepare(double sampleRate, std::uint32_t) noexcept
 {
+    idxLpf_ = abd::sys1m::dsp::findParamIndexById("lpf_cutoff");
+    idxHpf_ = abd::sys1m::dsp::findParamIndexById("hpf_cutoff");
     for (auto& f : filter_) f.prepare(sampleRate);
     reset();
 }
@@ -143,7 +128,11 @@ void Sys1mVcfModule::process(const ProcessContext& ctx, const PortBus* inputs, P
         for (std::uint32_t v = channels; v < lastChannels_; ++v) filter_[v].reset();
     lastChannels_ = channels;
 
-    const float hpfHz = sys1mHpfHz(hpf01_);
+    const float baseLpfHz = (idxLpf_ >= 0) ? abd::sys1m::dsp::normalizedToDomainByIndex(static_cast<std::size_t>(idxLpf_), cutoff01_) : 1000.0f;
+    const float rawHpf = (idxHpf_ >= 0) ? abd::sys1m::dsp::normalizedToDomainByIndex(static_cast<std::size_t>(idxHpf_), hpf01_) : 10.0f;
+    const float hpfHz = abd::sys1m::dsp::hwHpfHz(rawHpf);
+    const float envOct = abd::sys1m::dsp::hwFilterEnvOct(std::abs(cvAmt_)) * (cvAmt_ >= 0.0f ? 1.0f : -1.0f);
+
     for (std::uint32_t ch = 0; ch < channels; ++ch)
     {
         auto& f = filter_[ch];
@@ -155,23 +144,22 @@ void Sys1mVcfModule::process(const ProcessContext& ctx, const PortBus* inputs, P
             const float cutCv = readPort(inputs, 2, ch, i);
             const float lfoCv = readPort(inputs, 3, ch, i);
             const float vOct = readPort(inputs, 4, ch, i);
-            const float norm = std::clamp(cutoff01_ + cvAmt_ * cutCv + lfoAmt_ * lfoCv + keyTrack_ * (vOct * 0.1f), 0.0f, 1.0f);
-            outputs[0].data[ch][i] = PortBus::sanitizeSample(f.processSample(inSig + extSig, sys1mLpfHz(norm), resonance_));
+            const float octShift = std::clamp(envOct * cutCv + lfoAmt_ * 3.0f * lfoCv + keyTrack_ * vOct, -6.0f, 6.0f);
+            const float lpfHz = std::clamp(baseLpfHz * std::pow(2.0f, octShift), 20.0f, 20000.0f);
+            outputs[0].data[ch][i] = PortBus::sanitizeSample(f.processSample(inSig + extSig, lpfHz, resonance_));
         }
     }
 }
 
 void Sys1mLfoModule::prepare(double sampleRate, std::uint32_t) noexcept
 {
+    idxRate_ = abd::sys1m::dsp::findParamIndexById("lfo_rate");
+    idxFade_ = abd::sys1m::dsp::findParamIndexById("lfo_fade_time");
     lfo_.prepare(sampleRate);
     reset();
 }
 
-void Sys1mLfoModule::reset() noexcept
-{
-    lfo_.reset();
-    prevSync_ = 0.0f;
-}
+void Sys1mLfoModule::reset() noexcept { lfo_.reset(); prevSync_ = 0.0f; }
 
 void Sys1mLfoModule::setParam(spec::ParamId param, float value) noexcept
 {
@@ -191,7 +179,7 @@ void Sys1mLfoModule::process(const ProcessContext& ctx, const PortBus* inputs, P
     if (!outputs) return;
     const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
     outputs[0].activeChannels = 1;
-    const float fadeSec = fade01_ * 5.0f;
+    const float fadeSec = (idxFade_ >= 0) ? abd::sys1m::dsp::normalizedToDomainByIndex(static_cast<std::size_t>(idxFade_), fade01_) : fade01_ * 5.0f;
 
     for (std::uint32_t i = 0; i < n; ++i)
     {
@@ -199,7 +187,8 @@ void Sys1mLfoModule::process(const ProcessContext& ctx, const PortBus* inputs, P
         const float syncSig = readPort(inputs, 1, 0, i);
         if (syncSig > 0.5f && prevSync_ <= 0.5f) lfo_.trigger(keyTrig_);
         prevSync_ = syncSig;
-        const float rateHz = sys1mLfoHz(std::clamp(rate01_ + 0.5f * rateCv, 0.0f, 1.0f));
+        const float u = std::clamp(rate01_ + 0.5f * rateCv, 0.0f, 1.0f);
+        const float rateHz = (idxRate_ >= 0) ? abd::sys1m::dsp::normalizedToDomainByIndex(static_cast<std::size_t>(idxRate_), u) : 2.0f;
         const float val = lfo_.nextSample(wave_, rateHz, fadeSec);
         outputs[0].data[0][i] = PortBus::sanitizeSample(bipolar_ ? val : (val * 0.5f + 0.5f));
     }
