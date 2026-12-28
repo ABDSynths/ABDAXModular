@@ -76,11 +76,8 @@ Se descartan por completo la barra superior, modales, teclado y consola casera d
 - **`drag-core.js` y `unitKitParamMath.js`** para que todos los knobs/sliders skeuomórficos compartan exactamente el mismo tacto de ratón, rueda, ajuste fino, `beginGesture`/`endGesture` (automatización DAW) y protección `safeSetBridgeParam` contra `NaN`/`Inf`.
 - **`mountFitStage`**, **`@abdsynths/midi-keyb`**, **`@abdsynths/scope`**, **`DisplayStateBus` (`mountUniversalLcd`)** y **`ModMatrix v2`** (que además puede cubrir o complementar la vista de matriz).
 
-### B. Incubación en `ABDAXModular` → Promoción a `UnitRackShell` en `ABDShared` (Fase 2/3)
-`UnitKit` tiene hoy `UnitEngineShell` y `UnitFxShell`, pero **no tiene todavía un shell Eurorack con jacks y latiguillos**.
-- **En Fase 1 (Incubación segura):** Construimos el kit Eurorack skeuomórfico dentro de `ABDAXModular/WebUI/src/rack-kit/` (`EurorackCabinet3U`, `ModuleChassis3U`, `SkeuoKnob`, `PortSocket`, `PatchCableLayer` y los temas `moog.css` / `doepfer.css` / `industrial.css`), **escribiéndolo ya desde el primer día con las 4 reglas de `UnitKit`** (`< 200` líneas por fichero, `0` colores literales fuera de tokens, `0` `window.__JUCE__`, `0` emojis).
-- **En Fase 2/3 (Promoción opcional a `ABDShared`):** Una vez probado en combate en `ABDAXModular`, ese `rack-kit/` podrá moverse limpiamente a `ABDShared/Components/UnitKit/unitRackShell.js` (convirtiéndose en el **3.er Shell oficial de `ABDShared`**), útil si en el futuro `ABDMCX0X` o `ABDAudioLab` quieren mostrar cadenas modulares o racks de efectos cableables.
-- **Además, por el lado del motor (`ISoundEngine`):** Como un patch de `ABDAXModular` implementa `ISoundEngine` en C++, cuando se cargue un patch modular *dentro* de `ABDMCX0X` como instrumento de una pista, podrá exponer sus macros principales en un `UnitEngineShell` compacto estándar sin tener que abrir todo el mueble de cables.
+### B. Convergencia actual en `ABDShared` (`@abdsynths/shared/modular-bay` + `UnitKit`)
+`ABDShared/Components/ModularBay/` (`renderModularChassis.js` + `modularKitAdapter.js`) unifica hoy la carátula declarativa de los módulos (`!spec.ui`) directamente sobre **`UnitKit`** (`mountKitSpecCell` con `Knob`, `Segmented` y `Toggle` compartidos + `createBlockDrawer` para *Principales* y *Ajuste fino* cuando hay parámetros con `tier: "expanded"`), puenteando los tokens `--mod-*` hacia `--color-*` en `Assets/styles/components/modular-bay-controls.css`. Los módulos con `spec.ui` artesanal por coordenadas conservan `uiFaceplate.js` / `.mod-knob`.
 
 ### C. Lo que permanece siempre exclusivo de `ABDAXModular`
 - El navegador e instanciador de módulos `.module.json` en filas `3U`.

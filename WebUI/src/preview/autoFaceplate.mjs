@@ -1,6 +1,6 @@
 import { renderModularChassis, toNorm } from '@abdsynths/shared/modular-bay';
 import { moduleDisplayName } from './uiFaceplate.mjs';
-import { t, paramLabel, choiceLabel, portLabel } from '../i18n/abdmI18n.mjs';
+import { t, paramLabel, choiceLabel, portLabel, getLocale } from '../i18n/abdmI18n.mjs';
 import { el, formatParamValue } from './autoFaceplateControls.mjs';
 import { createFxRackLimiterControls } from './fxRackLimiterControls.mjs';
 
@@ -46,7 +46,7 @@ export function renderModuleChassis({
         spec,
         instance,
         macroByParam,
-        labels: { moduleName: moduleDisplayName, paramLabel, choiceLabel, portLabel },
+        labels: { moduleName: moduleDisplayName, paramLabel, choiceLabel, portLabel, getLocale },
         headerExtras,
         afterRenderStage: spec.id === 'fx_rack_io'
             ? (stage) => stage.append(createFxRackLimiterControls({

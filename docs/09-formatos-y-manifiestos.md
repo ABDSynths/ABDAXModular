@@ -96,6 +96,12 @@ Con solo esto, el módulo ya compila en C++, aparece en el navegador de módulos
 }
 ```
 
+### Campos opcionales `widget` y `tier` en `params` (convergencia `UnitKit`)
+
+Los parámetros numéricos declarativos (`!ui`) admiten dos metadatos opcionales consumidos por `renderModularChassis` (`@abdsynths/shared/modular-bay` + `modularKitAdapter.js`):
+- **`"widget"`:** `"knob"` (por defecto) | `"segmented"` (tira de botones con iconos `WAVEFORM_GLYPHS` compartidos si la etiqueta coincide) | `"toggle"` (interruptor booleano con LED).
+- **`"tier"`:** `"basic"` (visible en la carátula, por defecto) | `"expanded"` (habilita en la cabecera el botón SVG de sliders para abrir `createBlockDrawer` con *Principales* + *Ajuste fino* sincronizados en vivo).
+
 ### Campo opcional `polyphonyCeilings`
 
 Módulos con varios motores de síntesis pueden declarar cuántas voces renderiza como máximo cada motor, en vez de cablear esos números en el DSP. Es una lista de enteros (1-64), un valor por índice de modelo; si el manifiesto declara `params.model` con opciones, la lista debe tener exactamente una entrada por modelo. El generador lo emite como `spec::kPolyphonyCeilings` y `spec::polyphonyCeiling(moduleId, model, fallback)`.
