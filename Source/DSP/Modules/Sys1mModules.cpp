@@ -59,9 +59,11 @@ void Sys1mOscModule::setParam(spec::ParamId param, float value) noexcept
         case spec::ParamId::sys1m_osc_variant: extended_ = (value >= 0.5f); break;
         case spec::ParamId::sys1m_osc_range: rangeIdx_ = std::clamp(static_cast<int>(std::lround(value)), 0, 5); break;
         case spec::ParamId::sys1m_osc_color: color_ = std::clamp(value, 0.0f, 1.0f); break;
+        case spec::ParamId::sys1m_osc_color_mod: colorMod_ = std::clamp(value, -1.0f, 1.0f); break;
         case spec::ParamId::sys1m_osc_coarse: coarseSemi_ = std::clamp(value, -11.0f, 11.0f); break;
         case spec::ParamId::sys1m_osc_fine: fineCents_ = std::clamp(value, -100.0f, 100.0f); break;
         case spec::ParamId::sys1m_osc_xmod: xmod_ = std::clamp(value, 0.0f, 1.0f); break;
+        case spec::ParamId::sys1m_osc_ring: ring_ = (value >= 0.5f); break;
         default: break;
     }
 }
@@ -70,7 +72,7 @@ void Sys1mOscModule::process(const ProcessContext& ctx, const PortBus* inputs, P
 {
     if (!outputs) return;
     const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
-    const std::uint32_t channels = polyVoiceCount(inputs, 4);
+    const std::uint32_t channels = polyVoiceCount(inputs, 5);
     setOutputChannels(outputs, 3, channels);
     if (channels < lastChannels_)
         for (std::uint32_t v = channels; v < lastChannels_; ++v) { osc_[v].reset(); prevSync_[v] = 0.0f; }
@@ -94,8 +96,9 @@ void Sys1mOscModule::process(const ProcessContext& ctx, const PortBus* inputs, P
             const float freqHz = kC4Hz * std::pow(2.0f, std::clamp(vOct + rangeOct + coarseOct + fineOct, -5.0f, 6.0f));
             bool wrap = false;
             float frac = 0.0f, sub1 = 0.0f, sub2 = 0.0f;
-            const float out = o.processSample(freqHz, wave_, extended_, std::clamp(color_ + colCv * 0.5f, 0.0f, 1.0f),
-                                              xmod_ * xmodSig * kTwoPi, wrap, frac, sub1, sub2);
+            float out = o.processSample(freqHz, wave_, extended_, std::clamp(color_ + colCv * colorMod_, 0.0f, 1.0f),
+                                        xmod_ * xmodSig * kTwoPi, wrap, frac, sub1, sub2);
+            if (ring_) out *= readPort(inputs, 4, ch, i);
             outputs[0].data[ch][i] = PortBus::sanitizeSample(out);
             outputs[1].data[ch][i] = PortBus::sanitizeSample(sub1);
             outputs[2].data[ch][i] = PortBus::sanitizeSample(sub2);
@@ -124,6 +127,8 @@ void Sys1mVcfModule::setParam(spec::ParamId param, float value) noexcept
         case spec::ParamId::sys1m_vcf_hpf: hpf01_ = std::clamp(value, 0.0f, 1.0f); break;
         case spec::ParamId::sys1m_vcf_slope: lpf12dB_ = (value >= 0.5f); break;
         case spec::ParamId::sys1m_vcf_cv_amt: cvAmt_ = std::clamp(value, -1.0f, 1.0f); break;
+        case spec::ParamId::sys1m_vcf_lfo_amt: lfoAmt_ = std::clamp(value, -1.0f, 1.0f); break;
+        case spec::ParamId::sys1m_vcf_key_track: keyTrack_ = std::clamp(value, -1.0f, 1.0f); break;
         default: break;
     }
 }
@@ -132,7 +137,7 @@ void Sys1mVcfModule::process(const ProcessContext& ctx, const PortBus* inputs, P
 {
     if (!outputs) return;
     const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
-    const std::uint32_t channels = polyVoiceCount(inputs, 4);
+    const std::uint32_t channels = polyVoiceCount(inputs, 5);
     setOutputChannels(outputs, 1, channels);
     if (channels < lastChannels_)
         for (std::uint32_t v = channels; v < lastChannels_; ++v) filter_[v].reset();
@@ -149,7 +154,8 @@ void Sys1mVcfModule::process(const ProcessContext& ctx, const PortBus* inputs, P
             const float extSig = readPort(inputs, 1, ch, i);
             const float cutCv = readPort(inputs, 2, ch, i);
             const float lfoCv = readPort(inputs, 3, ch, i);
-            const float norm = std::clamp(cutoff01_ + cvAmt_ * cutCv + 0.5f * lfoCv, 0.0f, 1.0f);
+            const float vOct = readPort(inputs, 4, ch, i);
+            const float norm = std::clamp(cutoff01_ + cvAmt_ * cutCv + lfoAmt_ * lfoCv + keyTrack_ * (vOct * 0.1f), 0.0f, 1.0f);
             outputs[0].data[ch][i] = PortBus::sanitizeSample(f.processSample(inSig + extSig, sys1mLpfHz(norm), resonance_));
         }
     }
@@ -195,58 +201,6 @@ void Sys1mLfoModule::process(const ProcessContext& ctx, const PortBus* inputs, P
         const float rateHz = sys1mLfoHz(std::clamp(rate01_ + 0.5f * rateCv, 0.0f, 1.0f));
         const float val = lfo_.nextSample(wave_, rateHz, fadeSec);
         outputs[0].data[0][i] = PortBus::sanitizeSample(bipolar_ ? val : (val * 0.5f + 0.5f));
-    }
-}
-
-void Sys1mScatterModule::prepare(double sampleRate, std::uint32_t) noexcept { scatter_.prepare(sampleRate); }
-void Sys1mScatterModule::reset() noexcept { scatter_.reset(); }
-
-void Sys1mScatterModule::setParam(spec::ParamId param, float value) noexcept
-{
-    switch (param)
-    {
-        case spec::ParamId::sys1m_scatter_type: type_ = std::clamp(static_cast<int>(std::lround(value)), 0, 10); break;
-        case spec::ParamId::sys1m_scatter_depth: depth_ = std::clamp(static_cast<int>(std::lround(value)), 0, 10); break;
-        case spec::ParamId::sys1m_scatter_bpm: bpm_ = std::clamp(value, 40.0f, 240.0f); break;
-        default: break;
-    }
-}
-
-void Sys1mScatterModule::process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept
-{
-    if (!outputs) return;
-    const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
-    outputs[0].activeChannels = 1;
-    outputs[1].activeChannels = 1;
-    float bufL[kSubBlockSize]{};
-    float bufR[kSubBlockSize]{};
-    int depSum = 0;
-    for (std::uint32_t i = 0; i < n; ++i)
-    {
-        const float l = readPort(inputs, 0, 0, i);
-        const float r = inputs ? readPort(inputs, 1, 0, i) : l;
-        bufL[i] = l;
-        bufR[i] = (std::abs(r) > 1e-7f) ? r : l;
-        depSum += static_cast<int>(std::lround(readPort(inputs, 2, 0, i) * 5.0f));
-    }
-    const int effDepth = std::clamp(depth_ + (n > 0 ? depSum / static_cast<int>(n) : 0), 0, 10);
-    scatter_.processBlock(bufL, bufR, static_cast<int>(n), type_, effDepth, bpm_);
-    for (std::uint32_t i = 0; i < n; ++i)
-    {
-        outputs[0].data[0][i] = PortBus::sanitizeSample(bufL[i]);
-        outputs[1].data[0][i] = PortBus::sanitizeSample(bufR[i]);
-    }
-}
-
-std::shared_ptr<IModuleDsp> createSys1mModule(spec::ModuleId id)
-{
-    switch (id)
-    {
-        case spec::ModuleId::sys1m_osc: return std::make_shared<Sys1mOscModule>();
-        case spec::ModuleId::sys1m_vcf: return std::make_shared<Sys1mVcfModule>();
-        case spec::ModuleId::sys1m_lfo: return std::make_shared<Sys1mLfoModule>();
-        case spec::ModuleId::sys1m_scatter: return std::make_shared<Sys1mScatterModule>();
-        default: return nullptr;
     }
 }
 

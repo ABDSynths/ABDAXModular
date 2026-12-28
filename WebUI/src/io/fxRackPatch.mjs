@@ -13,8 +13,8 @@ export const hasFxRackModule = (modules = []) => Array.isArray(modules) && modul
 export const FX_RACK_REPLACE_INTERNAL_FIELD = 'replaceInternalFx';
 const SLOT_COUNT = 8;
 
-// Codigos de PolymorphicFxEngine: 0..30 y derivados Akai 90..95. El 0 es bypass.
-const VALID_ENGINES = new Set([...Array.from({ length: 31 }, (_, i) => i), 90, 91, 92, 93, 94, 95]);
+// Codigos de PolymorphicFxEngine: 0..30, Akai 90..95 y Roland SYS-1m 96..98. El 0 es bypass.
+const VALID_ENGINES = new Set([...Array.from({ length: 31 }, (_, i) => i), 90, 91, 92, 93, 94, 95, 96, 97, 98]);
 // Algoritmos del catalogo de ABDShared (multiBusFxRegistry.js) mas bypass.
 const KNOWN_ALGOS = new Set([
   'bypass', 'hall', 'plate', 'rich_plate', 'ambience', 'gated', 'reverse', 'chamber', 'room', 'vintage_verb', 'deep_verb',
@@ -29,6 +29,7 @@ const KNOWN_ALGOS = new Set([
   'mood_filter', 'midas_eq', 'harmonic_reso', 'combulator', 'shelf_filter', 'roland_tone_eq', 'ms2000_eq', 'neuron_silver_filter',
   'akai_z48_tone', 'roland_dac_32k', 'vitalizer', 'fair_comp', 'noise_gate', 'akai_z48_dynamics', 'edison_imager', 'dual_pitch',
   'vintage_pitch', 'pattern_freeze', 'freq_shifter', 'vocoder', 'nimbus', 'bonsai', 'tree_monster', 'neuron_silver_freq', 'akai_z48_pitch',
+  'roland_sys1m_tone_crusher', 'roland_sys1m_delay', 'roland_sys1m_reverb',
 ]);
 
 const isObj = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);

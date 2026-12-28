@@ -22,6 +22,7 @@ export const buildSegmentedControl = (instanceId, paramId, def, initialVal, macr
         label: choiceLabel(c.label),
         glyph: resolveWaveformGlyph(c.label),
     }));
+    slot.dataset.count = String(options.length);
     const allGlyphed = options.length > 0 && options.every((o) => o.glyph !== '');
     if (allGlyphed) slot.classList.add('is-glyphed-only');
 

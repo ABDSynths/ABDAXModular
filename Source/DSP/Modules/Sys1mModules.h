@@ -2,6 +2,7 @@
 
 #include "Core/IModuleDsp.h"
 #include "Core/Polyphony.h"
+#include <DspEffects/DspRolandSys1mFx.h>
 #include <SynthEngines/Sys1m/Sys1mOscillator.h>
 #include <SynthEngines/Sys1m/Sys1mFilter.h>
 #include <SynthEngines/Sys1m/Sys1mModulators.h>
@@ -29,9 +30,11 @@ private:
     bool extended_{false};
     int rangeIdx_{3};
     float color_{0.0f};
+    float colorMod_{0.5f};
     float coarseSemi_{0.0f};
     float fineCents_{0.0f};
     float xmod_{0.0f};
+    bool ring_{false};
     std::uint32_t lastChannels_{1};
 };
 
@@ -51,6 +54,8 @@ private:
     float hpf01_{0.0f};
     bool lpf12dB_{false};
     float cvAmt_{0.5f};
+    float lfoAmt_{0.25f};
+    float keyTrack_{0.0f};
     std::uint32_t lastChannels_{1};
 };
 
@@ -70,6 +75,23 @@ private:
     float fade01_{0.0f};
     bool bipolar_{true};
     float prevSync_{0.0f};
+};
+
+class Sys1mAmpModule final : public IModuleDsp
+{
+public:
+    spec::ModuleId id() const noexcept override { return spec::ModuleId::sys1m_amp; }
+    void prepare(double sampleRate, std::uint32_t maxBlockSize) noexcept override;
+    void reset() noexcept override;
+    void setParam(spec::ParamId param, float value) noexcept override;
+    void process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept override;
+
+private:
+    abd::dsp::DspRolandSys1mToneCrusher toneCrusher_{};
+    float level_{0.85f};
+    float cvAmt_{1.0f};
+    float tonePct_{0.0f};
+    float crusherPct_{0.0f};
 };
 
 class Sys1mScatterModule final : public IModuleDsp

@@ -66,6 +66,11 @@
   display: none;
 }
 
+.preview-ctrl__seg-slot.is-glyphed-only[data-count="6"] .abd-segmented__group {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .preview-ctrl__tog-slot .abd-toggle {
   width: 100%;
   height: 20px;

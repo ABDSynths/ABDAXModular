@@ -8,7 +8,7 @@
     "description": "Procesador rítmico AIRA Scatter de 16 pasos (gate, stutter 1/32, reverse, half/up-pitch y glitch) del Roland SYSTEM-1.",
     "tags": ["fx", "aira", "roland", "system-1m", "scatter"],
     "defaultSkin": "industrial",
-    "rack": { "hp": 8 }
+    "rack": { "hp": 10 }
   },
   "params": {
     "type": {
