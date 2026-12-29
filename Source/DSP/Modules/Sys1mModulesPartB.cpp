@@ -13,25 +13,20 @@ inline float readPort(const PortBus* inputs, int portIdx, std::uint32_t ch, std:
     const std::uint32_t srcCh = (bus.activeChannels > 1 && ch < bus.activeChannels) ? ch : 0u;
     return PortBus::sanitizeSample(bus.data[srcCh][i]);
 }
-
-inline float nextWhiteNoise(std::uint32_t& rng) noexcept
-{
-    rng ^= rng << 13;
-    rng ^= rng >> 17;
-    rng ^= rng << 5;
-    return static_cast<float>(static_cast<std::int32_t>(rng)) * (1.0f / 2147483648.0f);
-}
 } // namespace
 
-void Sys1mMixerModule::prepare(double, std::uint32_t) noexcept { reset(); }
-
-void Sys1mMixerModule::reset() noexcept
+void Sys1mNoiseModule::setParam(spec::ParamId param, float value) noexcept
 {
-    for (std::size_t v = 0; v < kMaxPolyVoices; ++v)
-    {
-        rng_[v] = static_cast<std::uint32_t>(0x9E3779B9u + v * 313u);
-        pinkB0_[v] = pinkB1_[v] = pinkB2_[v] = 0.0f;
-    }
+    if (param == spec::ParamId::sys1m_noise_noise_type) whiteNoise_ = (value >= 0.5f);
+}
+
+void Sys1mNoiseModule::process(const ProcessContext& ctx, const PortBus*, PortBus* outputs) noexcept
+{
+    if (!outputs) return;
+    const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
+    outputs[0].activeChannels = 1;
+    for (std::uint32_t i = 0; i < n; ++i)
+        outputs[0].data[0][i] = PortBus::sanitizeSample(noise_.nextSample(whiteNoise_) * 0.35f);
 }
 
 void Sys1mMixerModule::setParam(spec::ParamId param, float value) noexcept
@@ -42,7 +37,6 @@ void Sys1mMixerModule::setParam(spec::ParamId param, float value) noexcept
         case spec::ParamId::sys1m_mixer_osc2: osc2_ = std::clamp(value, 0.0f, 1.0f); break;
         case spec::ParamId::sys1m_mixer_sub: sub_ = std::clamp(value, 0.0f, 1.0f); break;
         case spec::ParamId::sys1m_mixer_noise: noise_ = std::clamp(value, 0.0f, 1.0f); break;
-        case spec::ParamId::sys1m_mixer_noise_type: whiteNoise_ = (value >= 0.5f); break;
         default: break;
     }
 }
@@ -51,7 +45,7 @@ void Sys1mMixerModule::process(const ProcessContext& ctx, const PortBus* inputs,
 {
     if (!outputs) return;
     const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
-    const std::uint32_t channels = polyVoiceCount(inputs, 3);
+    const std::uint32_t channels = polyVoiceCount(inputs, 4);
     setOutputChannels(outputs, 1, channels);
     const float g1 = abd::sys1m::dsp::mixerLinearGain(osc1_);
     const float g2 = abd::sys1m::dsp::mixerLinearGain(osc2_);
@@ -62,17 +56,8 @@ void Sys1mMixerModule::process(const ProcessContext& ctx, const PortBus* inputs,
     {
         for (std::uint32_t i = 0; i < n; ++i)
         {
-            const float w = nextWhiteNoise(rng_[ch]);
-            float nz = w;
-            if (!whiteNoise_)
-            {
-                pinkB0_[ch] = 0.99765f * pinkB0_[ch] + w * 0.0990460f;
-                pinkB1_[ch] = 0.96300f * pinkB1_[ch] + w * 0.2965164f;
-                pinkB2_[ch] = 0.57000f * pinkB2_[ch] + w * 1.0526913f;
-                nz = (pinkB0_[ch] + pinkB1_[ch] + pinkB2_[ch] + w * 0.1848f) * 0.22f;
-            }
             const float mix = g1 * readPort(inputs, 0, ch, i) + g2 * readPort(inputs, 1, ch, i)
-                            + gSub * readPort(inputs, 2, ch, i) + gNoise * nz * 0.35f;
+                            + gSub * readPort(inputs, 2, ch, i) + gNoise * readPort(inputs, 3, ch, i);
             outputs[0].data[ch][i] = PortBus::sanitizeSample(mix);
         }
     }
@@ -265,6 +250,7 @@ std::shared_ptr<IModuleDsp> createSys1mModule(spec::ModuleId id)
         case spec::ModuleId::sys1m_osc: return std::make_shared<Sys1mOscModule>();
         case spec::ModuleId::sys1m_vcf: return std::make_shared<Sys1mVcfModule>();
         case spec::ModuleId::sys1m_lfo: return std::make_shared<Sys1mLfoModule>();
+        case spec::ModuleId::sys1m_noise: return std::make_shared<Sys1mNoiseModule>();
         case spec::ModuleId::sys1m_mixer: return std::make_shared<Sys1mMixerModule>();
         case spec::ModuleId::sys1m_pitch_env: return std::make_shared<Sys1mPitchEnvModule>();
         case spec::ModuleId::sys1m_env: return std::make_shared<Sys1mEnvModule>();

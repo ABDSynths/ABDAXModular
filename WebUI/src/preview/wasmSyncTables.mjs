@@ -20,9 +20,10 @@ export const MODULE_ID_TO_ENUM = Object.freeze({
   ring_mod: 183, rngs_chorus: 184, rngs_ensemble: 185, rngs_reverb: 186, rotary_speaker: 187, sample_and_hold: 188, sample_player: 189, schmitt_trigger: 190, seq_switch_1_4: 191,
   seq_switch_4_1: 192, shimmer_delay: 193, signal_conv: 194, sine_harmonics: 195, slew_glide: 196, slew_limiter: 197, solina_ensemble: 198, spectral_delay: 199, step_counter: 200,
   step_seq_16: 201, stereo_lp: 202, stereo_vol: 203, stereo_width: 204, stomp_drive: 205, sub_octave: 206, supersaw: 207, supersquare: 208, svf_moffatt_12db: 209, sync_saw: 210,
-  sync_square: 211, sys1m_env: 212, sys1m_lfo: 213, sys1m_mixer: 214, sys1m_osc: 215, sys1m_pitch_env: 216, sys1m_scatter: 217, sys1m_vca: 218, sys1m_vcf: 219, tape_delay: 220,
-  tb303_vcf: 221, tiar_fold: 222, tiar_lphp1: 223, tiar_selfpm: 224, toggle_ff: 225, tri_vco: 226, triggered_buffer: 227, tuner: 228, turing_seq: 229, user_sampler: 230, vca: 231,
-  vcf: 232, vco: 233, vocal_filter: 234, vocoder: 235, vox_osc: 236, vu_scope: 237, wave_shaper: 238, wavefolder: 239, wavetable_osc: 240, window_shape: 241, xy_pad: 242,
+  sync_square: 211, sys1m_env: 212, sys1m_lfo: 213, sys1m_mixer: 214, sys1m_noise: 215, sys1m_osc: 216, sys1m_pitch_env: 217, sys1m_scatter: 218, sys1m_vca: 219, sys1m_vcf: 220,
+  tape_delay: 221, tb303_vcf: 222, tiar_fold: 223, tiar_lphp1: 224, tiar_selfpm: 225, toggle_ff: 226, tri_vco: 227, triggered_buffer: 228, tuner: 229, turing_seq: 230,
+  user_sampler: 231, vca: 232, vcf: 233, vco: 234, vocal_filter: 235, vocoder: 236, vox_osc: 237, vu_scope: 238, wave_shaper: 239, wavefolder: 240, wavetable_osc: 241,
+  window_shape: 242, xy_pad: 243,
 });
 export const PARAM_KEY_TO_ID = Object.freeze({
   adsr_attack: 1, adsr_decay: 2, adsr_release: 3, adsr_sustain: 4, ahd_delayed_a: 5, ahd_delayed_d: 6, ahd_delayed_delay: 7, allpass_cv_delay: 8, allpass_section_delay: 9,
@@ -130,7 +131,7 @@ export const PARAM_KEY_TO_ID = Object.freeze({
   stomp_drive_drive: 730, stomp_drive_level: 731, stomp_drive_tone: 732, sub_octave_blend: 733, supersaw_detune: 734, supersaw_pitch: 735, supersquare_pitch: 736,
   svf_moffatt_12db_cutoff: 737, svf_moffatt_12db_mode: 738, svf_moffatt_12db_resonance: 739, sync_saw_pitch: 740, sync_square_pitch: 741, sys1m_env_attack: 742, sys1m_env_curve: 743,
   sys1m_env_decay: 744, sys1m_env_release: 745, sys1m_env_sustain: 746, sys1m_lfo_bipolar: 747, sys1m_lfo_fade: 748, sys1m_lfo_key_trig: 749, sys1m_lfo_rate: 750, sys1m_lfo_wave: 751,
-  sys1m_mixer_noise: 752, sys1m_mixer_noise_type: 753, sys1m_mixer_osc1: 754, sys1m_mixer_osc2: 755, sys1m_mixer_sub: 756, sys1m_osc_coarse: 757, sys1m_osc_color: 758,
+  sys1m_mixer_noise: 752, sys1m_mixer_osc1: 753, sys1m_mixer_osc2: 754, sys1m_mixer_sub: 755, sys1m_noise_noise_type: 756, sys1m_osc_coarse: 757, sys1m_osc_color: 758,
   sys1m_osc_color_mod: 759, sys1m_osc_fine: 760, sys1m_osc_range: 761, sys1m_osc_ring: 762, sys1m_osc_variant: 763, sys1m_osc_wave: 764, sys1m_osc_xmod: 765,
   sys1m_pitch_env_attack: 766, sys1m_pitch_env_decay: 767, sys1m_pitch_env_depth: 768, sys1m_scatter_bpm: 769, sys1m_scatter_depth: 770, sys1m_scatter_type: 771, sys1m_vca_cv_amt: 772,
   sys1m_vca_level: 773, sys1m_vcf_cutoff: 774, sys1m_vcf_cv_amt: 775, sys1m_vcf_hpf: 776, sys1m_vcf_key_track: 777, sys1m_vcf_lfo_amt: 778, sys1m_vcf_resonance: 779,

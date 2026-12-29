@@ -126,7 +126,7 @@
       "id": "out",
       "label": "OUT",
       "direction": "out",
-      "type": "audio"
+      "type": "cv"
     }
   ],
   "telemetry": [],

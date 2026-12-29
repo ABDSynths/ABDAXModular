@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sys1m_noise",
+  "metadata": {
+    "name": "SYS-1m NOISE",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Generador de ruido White/Pink (filtro Kellet) del Roland SYSTEM-1m.",
+    "tags": [
+      "noise",
+      "white",
+      "pink",
+      "roland",
+      "system-1m",
+      "aira",
+      "acb"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 6
+    }
+  },
+  "params": {
+    "noise_type": {
+      "label": "Type",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 1,
+      "widget": "segmented",
+      "choices": [
+        {
+          "label": "Pink",
+          "value": 0
+        },
+        {
+          "label": "White",
+          "value": 1
+        }
+      ]
+    }
+  },
+  "ports": [
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

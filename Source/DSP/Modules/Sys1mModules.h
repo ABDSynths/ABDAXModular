@@ -2,6 +2,7 @@
 
 #include "Core/IModuleDsp.h"
 #include "Core/Polyphony.h"
+#include <DspPrimitives/abd_noise_gen.hpp>
 #include <SynthCore/DualCurveAdsr.h>
 #include <SynthEngines/Sys1m/Sys1mCddBridge.h>
 #include <SynthEngines/Sys1m/Sys1mFilter.h>
@@ -67,20 +68,31 @@ private:
     bool keyTrig_{false}, bipolar_{true};
 };
 
+class Sys1mNoiseModule final : public IModuleDsp
+{
+public:
+    spec::ModuleId id() const noexcept override { return spec::ModuleId::sys1m_noise; }
+    void prepare(double, std::uint32_t) noexcept override { reset(); }
+    void reset() noexcept override { noise_.reset(0x9E3779B9u); }
+    void setParam(spec::ParamId param, float value) noexcept override;
+    void process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept override;
+
+private:
+    abd::dsp::NoiseGenerator noise_{};
+    bool whiteNoise_{false};
+};
+
 class Sys1mMixerModule final : public IModuleDsp
 {
 public:
     spec::ModuleId id() const noexcept override { return spec::ModuleId::sys1m_mixer; }
-    void prepare(double sampleRate, std::uint32_t maxBlockSize) noexcept override;
-    void reset() noexcept override;
+    void prepare(double, std::uint32_t) noexcept override {}
+    void reset() noexcept override {}
     void setParam(spec::ParamId param, float value) noexcept override;
     void process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept override;
 
 private:
     float osc1_{0.8f}, osc2_{0.5f}, sub_{0.0f}, noise_{0.0f};
-    bool whiteNoise_{false};
-    std::array<std::uint32_t, kMaxPolyVoices> rng_{};
-    std::array<float, kMaxPolyVoices> pinkB0_{}, pinkB1_{}, pinkB2_{};
 };
 
 class Sys1mPitchEnvModule final : public IModuleDsp
