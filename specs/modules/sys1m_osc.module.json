@@ -45,7 +45,6 @@
       "max": 11,
       "default": 0,
       "step": 1,
-      "tier": "expanded",
       "units": "st"
     },
     "fine": {
