@@ -99,7 +99,7 @@ export function mountAbdmNavbar(container, callbacks = {}) {
     buildNumber: typeof __ABDM_BUILD_ID__ !== 'undefined' ? __ABDM_BUILD_ID__ : 'dev',
     buildDate: typeof __ABDM_BUILD_DATE__ !== 'undefined' ? __ABDM_BUILD_DATE__ : '',
     author: 'ABDSynths', copyright: '© 2026 ABDSynths',
-    manifestUrl: 'https://raw.githubusercontent.com/ajabadia/ABDSynths-releases/main/manifests/abdmodular.json',
+    manifestUrl: 'https://raw.githubusercontent.com/ABDSynths/ABDSynths-releases/main/manifests/abdmodular.json',
   });
 
   const navBar = createSynthNavBar({
