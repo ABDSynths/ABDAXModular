@@ -57,20 +57,16 @@ test('cargar un patch apila un paso etiquetado y deshacer devuelve el rack anter
   let rack = ['vco_1'];
   const patch = { metadata: { name: 'Nuevo' }, rack: { modules: ['vcf_1'] }, surfaces: {} };
   const load = createPatchLoader({
-    parse: () => ({ ok: true, patch }),
-    specsById: new Map(),
-    applySnapshot: (snapshot) => { rack = snapshot.rack.modules; },
-    history,
-    snapshot: () => ({ rack: { modules: rack } }),
-    notices: { reportLoadFailure: () => {} },
+    parse: () => ({ ok: true, patch }), specsById: new Map(),
+    applySnapshot: (s) => { rack = s.rack.modules; }, history,
+    snapshot: () => ({ rack: { modules: rack } }), notices: { reportLoadFailure: () => {} },
   });
   history.init({ rack: { modules: ['vco_1'] } });
   const res = load('{"format":"abdmod"}', { fileName: 'nuevo.abdmod' });
   assert.equal(res.ok, true);
   assert.deepEqual(rack, ['vcf_1'], 'el patch debe aplicarse');
   assert.equal(history.current.label, 'drop nuevo.abdmod');
-  const undone = history.undo();
-  assert.deepEqual(undone.state.rack.modules, ['vco_1'], 'Ctrl+Z debe devolver el rack anterior');
+  assert.deepEqual(history.undo().state.rack.modules, ['vco_1'], 'Ctrl+Z debe devolver el rack anterior');
   assert.equal(history.getStatus().canUndo, false);
 });
 
@@ -78,11 +74,9 @@ test('un patch invalido informa al servicio de avisos y no toca el historial', (
   const reported = [];
   let pushes = 0;
   const load = createPatchLoader({
-    parse: () => ({ ok: false, errors: ['formato invalido', 'schemaVersion'] }),
-    specsById: new Map(),
+    parse: () => ({ ok: false, errors: ['formato invalido', 'schemaVersion'] }), specsById: new Map(),
     applySnapshot: () => { throw new Error('no deberia aplicarse'); },
-    history: { push: () => { pushes += 1; } },
-    snapshot: () => ({}),
+    history: { push: () => { pushes += 1; } }, snapshot: () => ({}),
     notices: { reportLoadFailure: (name, errors) => reported.push([name, errors]) },
   });
   const res = load('{"x":1}', { fileName: 'roto.abdmod' });
@@ -175,10 +169,7 @@ test('append con dos fx_rack_io avisa y conserva el dueno actual', () => {
   const pushed = [];
   const load = createPatchLoader({
     parse: () => ({ ok: true, patch: { rack: { modules: [{ instanceId: 'fx1', moduleId: 'fx_rack_io' }] }, cables: [], fxRack: { version: 1, ownerInstanceId: 'fx1', chassis: { topology: 2, slots: [] } } } }),
-    specsById: new Map(),
-    applySnapshot: (state) => { rack = state; },
-    history,
-    snapshot: () => rack,
+    specsById: new Map(), applySnapshot: (s) => { rack = s; }, history, snapshot: () => rack,
     notices: { reportLoadFailure: () => {}, push: (n) => pushed.push(n) },
   });
   history.init(rack);
@@ -194,12 +185,8 @@ test('cargar en modo append apila `append <fichero>` y deshacer deja el rack com
   let rack = { rack: { modules: [{ instanceId: 'vco_1', moduleId: 'vco' }] }, cables: [] };
   const patch = { metadata: { name: 'Extra' }, rack: { modules: [{ instanceId: 'vco_1', moduleId: 'vco' }] }, cables: [] };
   const load = createPatchLoader({
-    parse: () => ({ ok: true, patch }),
-    specsById: new Map(),
-    applySnapshot: (state) => { rack = state; },
-    history,
-    snapshot: () => rack,
-    notices: { reportLoadFailure: () => {} },
+    parse: () => ({ ok: true, patch }), specsById: new Map(), applySnapshot: (s) => { rack = s; },
+    history, snapshot: () => rack, notices: { reportLoadFailure: () => {} },
   });
   history.init(rack);
   load('{}', { fileName: 'extra.abdmod', mode: 'append' });
