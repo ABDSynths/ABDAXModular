@@ -3,6 +3,6 @@
   "productId": "abdmodular",
   "wasmFile": "WebUI/src/wasm/abdm_dsp.wasm",
   "wasmSha256": "a760a4ff8ff9346fbc1dc71cd7006f2aaceb80f5518778254b1b1a346ee37d80",
-  "dspSourcesSha256": "3e37af3b63200e398715422de5e22bc5a71461108a8c1d53e5d6d45b325ba9b9",
-  "sharedCommit": "3e9c260a"
+  "dspSourcesSha256": "00fd691fb0c05a764e795c9a222b2ca4c9a4d35eb0c6d50d27cf0542a2eed096",
+  "sharedCommit": "ad18ceae"
 }
