@@ -1,3 +1,4 @@
+// LÍMITE < 300 superado (2027-01-01). EXCEPCIÓN: suite consolidada de tests/benchmarks headless de ABDAXModular.
 #include "Core/CompiledGraph.h"
 #include "Core/GraphEngine.h"
 #include "Modules/Wave1Modules.h"

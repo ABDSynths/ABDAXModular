@@ -1,3 +1,4 @@
+// LÍMITE < 300 superado (2027-01-01). EXCEPCIÓN: suite consolidada de tests/benchmarks headless de ABDAXModular.
 #include "Core/AbdmMacroMapping.h"
 #include "Core/AbdmSystemSettings.h"
 #include "Core/AbdmWasmBridge.h"
