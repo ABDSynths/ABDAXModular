@@ -92,7 +92,7 @@ export function emitCppSpecs(specs) {
     '',
     'namespace abd::axmod::spec {',
     '',
-    ...enumBlock('ModuleId', 'std::uint8_t', modules.map((module, index) => `${module.id} = ${index}`)),
+    ...enumBlock('ModuleId', 'std::uint16_t', modules.map((module, index) => `${module.id} = ${index}`)),
     ...CPP_TYPE_DECLARATIONS,
     ...enumBlock('ParamId', 'std::uint16_t', ['none = 0', ...params.map((param, index) => `${param.enumName} = ${index + 1}`)]),
     ...enumBlock('TextParamId', 'std::uint16_t', ['none = 0', ...textParams.map((entry, index) => `${entry.enumName} = ${index + 1}`)]),

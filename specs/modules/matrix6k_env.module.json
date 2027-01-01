@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "1.0",
+  "id": "matrix6k_env",
+  "metadata": {
+    "name": "MTRX-6K ENV",
+    "family": "env",
+    "version": "1.0.0",
+    "description": "Envolvente DADSR polifónica del Oberheim Matrix-6000 con Delay y modos DADR/Free-Run.",
+    "tags": [
+      "env",
+      "dadsr",
+      "oberheim",
+      "matrix-6000"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 8
+    }
+  },
+  "params": {
+    "attack": {
+      "label": "Attack",
+      "min": 0,
+      "max": 63,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    },
+    "decay": {
+      "label": "Decay",
+      "min": 0,
+      "max": 63,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    },
+    "sustain": {
+      "label": "Sustain",
+      "min": 0,
+      "max": 63,
+      "default": 63,
+      "step": 1,
+      "units": ""
+    },
+    "release": {
+      "label": "Release",
+      "min": 0,
+      "max": 63,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    },
+    "amp": {
+      "label": "Amp",
+      "min": 0,
+      "max": 63,
+      "default": 63,
+      "step": 1,
+      "units": ""
+    },
+    "delay": {
+      "label": "Delay",
+      "min": 0,
+      "max": 63,
+      "default": 0,
+      "step": 1,
+      "tier": "expanded",
+      "units": ""
+    },
+    "mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "step": 1,
+      "widget": "segmented",
+      "tier": "expanded",
+      "choices": [
+        {
+          "label": "Normal",
+          "value": 0
+        },
+        {
+          "label": "DADR",
+          "value": 1
+        },
+        {
+          "label": "Free Run",
+          "value": 2
+        },
+        {
+          "label": "DADR Free",
+          "value": 3
+        }
+      ]
+    }
+  },
+  "ports": [
+    {
+      "id": "gate",
+      "label": "GATE IN",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "env1_out",
+      "label": "ENV OUT",
+      "direction": "out",
+      "type": "cv"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

@@ -47,6 +47,7 @@
 #include "Modules/FxRackIoModule.h"
 #include "Modules/Sys1mModules.h"
 #include "Modules/Sys8Modules.h"
+#include "Modules/Matrix6kModules.h"
 #include <algorithm>
 #include <cmath>
 namespace abd::axmod::dsp {
@@ -291,6 +292,7 @@ std::shared_ptr<IModuleDsp> createWave1Module(spec::ModuleId id)
         default:
             if (auto m = createSys1mModule(id)) return m;
             if (auto m = createSys8Module(id)) return m;
+            if (auto m = createMatrix6kModule(id)) return m;
             return std::make_shared<PassThruDspModule>(id);
     }
 }

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0",
+  "id": "matrix6k_vca",
+  "metadata": {
+    "name": "MTRX-6K VCA",
+    "family": "vca",
+    "version": "1.0.0",
+    "description": "Mezclador diferencial de 2 entradas y doble etapa VCA (Log + Lin) del Curtis CEM3396.",
+    "tags": [
+      "vca",
+      "mixer",
+      "oberheim",
+      "matrix-6000",
+      "cem3396"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 8
+    }
+  },
+  "params": {
+    "mix": {
+      "label": "DCO Mix",
+      "min": 0,
+      "max": 63,
+      "default": 63,
+      "step": 1,
+      "units": ""
+    },
+    "vca1_level": {
+      "label": "VCA1 Lvl",
+      "min": 0,
+      "max": 63,
+      "default": 63,
+      "step": 1,
+      "units": ""
+    },
+    "cv_amt": {
+      "label": "Env Amt",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 0.01,
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "in_a",
+      "label": "IN A",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_b",
+      "label": "IN B",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "cv_in",
+      "label": "CV IN",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "vca_out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

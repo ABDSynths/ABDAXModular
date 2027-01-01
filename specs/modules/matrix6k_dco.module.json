@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "1.0",
+  "id": "matrix6k_dco",
+  "metadata": {
+    "name": "MTRX-6K DCO",
+    "family": "osc",
+    "version": "1.0.0",
+    "description": "Oscilador DCO de ondas variables (Pulse, Saw/Tri morph, Both, Noise) con Sync y Detune del Oberheim Matrix-6000.",
+    "tags": [
+      "osc",
+      "dco",
+      "oberheim",
+      "matrix-6000",
+      "cem3396",
+      "sync"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 8
+    }
+  },
+  "params": {
+    "freq": {
+      "label": "Freq",
+      "min": 0,
+      "max": 63,
+      "default": 0,
+      "step": 1,
+      "units": "st"
+    },
+    "shape": {
+      "label": "Shape",
+      "min": 0,
+      "max": 63,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    },
+    "pw": {
+      "label": "PW",
+      "min": 0,
+      "max": 63,
+      "default": 31,
+      "step": 1,
+      "units": ""
+    },
+    "waves": {
+      "label": "Waves",
+      "min": 0,
+      "max": 3,
+      "default": 2,
+      "step": 1,
+      "widget": "segmented",
+      "choices": [
+        {
+          "label": "Off",
+          "value": 0
+        },
+        {
+          "label": "Pulse",
+          "value": 1
+        },
+        {
+          "label": "Saw",
+          "value": 2
+        },
+        {
+          "label": "Both",
+          "value": 3
+        }
+      ]
+    },
+    "sync_mode": {
+      "label": "Sync",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "step": 1,
+      "widget": "segmented",
+      "choices": [
+        {
+          "label": "Off",
+          "value": 0
+        },
+        {
+          "label": "Soft",
+          "value": 1
+        },
+        {
+          "label": "Medium",
+          "value": 2
+        },
+        {
+          "label": "Hard",
+          "value": 3
+        }
+      ]
+    },
+    "detune": {
+      "label": "Detune",
+      "min": -31,
+      "max": 31,
+      "default": 0,
+      "step": 1,
+      "tier": "expanded",
+      "units": ""
+    },
+    "noise": {
+      "label": "Noise",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 1,
+      "widget": "toggle",
+      "tier": "expanded",
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "v_oct",
+      "label": "V/OCT",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "pw_cv",
+      "label": "PW CV",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "sync_in",
+      "label": "SYNC IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "dco1_out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

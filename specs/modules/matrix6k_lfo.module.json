@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "1.0",
+  "id": "matrix6k_lfo",
+  "metadata": {
+    "name": "MTRX-6K LFO",
+    "family": "lfo",
+    "version": "1.0.0",
+    "description": "LFO de 7 formas de onda (Tri, Saw, Square, Random, Noise, Sampled) con Lag del Oberheim Matrix-6000.",
+    "tags": [
+      "lfo",
+      "mod",
+      "oberheim",
+      "matrix-6000"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 10
+    }
+  },
+  "params": {
+    "speed": {
+      "label": "Speed",
+      "min": 0,
+      "max": 63,
+      "default": 24,
+      "step": 1,
+      "units": ""
+    },
+    "amp": {
+      "label": "Amp",
+      "min": 0,
+      "max": 63,
+      "default": 63,
+      "step": 1,
+      "units": ""
+    },
+    "wave": {
+      "label": "Wave",
+      "min": 0,
+      "max": 6,
+      "default": 0,
+      "step": 1,
+      "widget": "segmented",
+      "choices": [
+        {
+          "label": "Triangle",
+          "value": 0
+        },
+        {
+          "label": "Up Saw",
+          "value": 1
+        },
+        {
+          "label": "Down Saw",
+          "value": 2
+        },
+        {
+          "label": "Square",
+          "value": 3
+        },
+        {
+          "label": "Random",
+          "value": 4
+        },
+        {
+          "label": "Noise",
+          "value": 5
+        },
+        {
+          "label": "Sampled",
+          "value": 6
+        }
+      ]
+    },
+    "lag": {
+      "label": "Lag",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 1,
+      "widget": "toggle",
+      "tier": "expanded",
+      "units": ""
+    },
+    "trigger": {
+      "label": "Trig",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "step": 1,
+      "widget": "segmented",
+      "tier": "expanded",
+      "choices": [
+        {
+          "label": "Free",
+          "value": 0
+        },
+        {
+          "label": "Single",
+          "value": 1
+        },
+        {
+          "label": "Multi",
+          "value": 2
+        },
+        {
+          "label": "Ext",
+          "value": 3
+        }
+      ]
+    }
+  },
+  "ports": [
+    {
+      "id": "sync_in",
+      "label": "SYNC IN",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "sample_in",
+      "label": "SMP IN",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "lfo1_out",
+      "label": "LFO OUT",
+      "direction": "out",
+      "type": "cv"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

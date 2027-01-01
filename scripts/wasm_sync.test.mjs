@@ -19,14 +19,14 @@ test('wasmSync tiene paridad 1-a-1 con ModuleId y ParamId de ModuleSpecs.gen.h',
   const cppParams = parseCppEnum(header, 'ParamId');
   cppParams.delete('none');
 
-  assert.equal(Object.keys(MODULE_ID_TO_ENUM).length, 235);
-  assert.equal(cppModules.size, 235);
+  assert.equal(Object.keys(MODULE_ID_TO_ENUM).length, cppModules.size);
+  assert.ok(cppModules.size >= 260);
   for (const [name, val] of cppModules) {
     assert.equal(getModuleEnumId(name), val, `Mismatch ModuleId ${name}`);
   }
 
-  assert.equal(Object.keys(PARAM_KEY_TO_ID).length, 809);
-  assert.equal(cppParams.size, 809);
+  assert.equal(Object.keys(PARAM_KEY_TO_ID).length, cppParams.size);
+  assert.ok(cppParams.size >= 809);
   for (const [key, val] of cppParams) {
     assert.equal(PARAM_KEY_TO_ID[key], val, `Mismatch ParamId ${key}`);
   }

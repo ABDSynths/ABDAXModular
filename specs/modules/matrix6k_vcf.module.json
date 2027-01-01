@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "1.0",
+  "id": "matrix6k_vcf",
+  "metadata": {
+    "name": "MTRX-6K VCF",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Filtro paso-bajo de 4 polos CEM3396 ZDF/TPT con resonancia auto-oscilante y FM lineal del Oberheim Matrix-6000.",
+    "tags": [
+      "filter",
+      "vcf",
+      "oberheim",
+      "matrix-6000",
+      "cem3396",
+      "fm"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 10
+    }
+  },
+  "params": {
+    "cutoff": {
+      "label": "Cutoff",
+      "min": 0,
+      "max": 127,
+      "default": 127,
+      "step": 1,
+      "units": ""
+    },
+    "resonance": {
+      "label": "Resonance",
+      "min": 0,
+      "max": 63,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    },
+    "fm_depth": {
+      "label": "VCF FM",
+      "min": 0,
+      "max": 63,
+      "default": 0,
+      "step": 1,
+      "units": ""
+    },
+    "cv_amt": {
+      "label": "CV Amt",
+      "min": -1,
+      "max": 1,
+      "default": 0.5,
+      "step": 0.01,
+      "units": ""
+    },
+    "key_track": {
+      "label": "Key Track",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "tier": "expanded",
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "vcf_in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "fm_in",
+      "label": "FM IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "cv_in",
+      "label": "CV IN",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "v_oct",
+      "label": "V/OCT",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

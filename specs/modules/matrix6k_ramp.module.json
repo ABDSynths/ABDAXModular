@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "1.0",
+  "id": "matrix6k_ramp",
+  "metadata": {
+    "name": "MTRX-6K RAMP/TRK",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Generador de Rampa lineal por gate y Shaper de Tracking de 5 puntos del Oberheim Matrix-6000.",
+    "tags": [
+      "ramp",
+      "tracking",
+      "shaper",
+      "oberheim",
+      "matrix-6000"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 8
+    }
+  },
+  "params": {
+    "ramp_rate": {
+      "label": "Ramp Rate",
+      "min": 0,
+      "max": 63,
+      "default": 20,
+      "step": 1,
+      "units": ""
+    },
+    "pt1": {
+      "label": "Pt 1",
+      "min": 0,
+      "max": 63,
+      "default": 0,
+      "step": 1,
+      "tier": "expanded",
+      "units": ""
+    },
+    "pt2": {
+      "label": "Pt 2",
+      "min": 0,
+      "max": 63,
+      "default": 16,
+      "step": 1,
+      "tier": "expanded",
+      "units": ""
+    },
+    "pt3": {
+      "label": "Pt 3",
+      "min": 0,
+      "max": 63,
+      "default": 32,
+      "step": 1,
+      "tier": "expanded",
+      "units": ""
+    },
+    "pt4": {
+      "label": "Pt 4",
+      "min": 0,
+      "max": 63,
+      "default": 48,
+      "step": 1,
+      "tier": "expanded",
+      "units": ""
+    },
+    "pt5": {
+      "label": "Pt 5",
+      "min": 0,
+      "max": 63,
+      "default": 63,
+      "step": 1,
+      "tier": "expanded",
+      "units": ""
+    },
+    "ramp_mode": {
+      "label": "Mode",
+      "min": 0,
+      "max": 3,
+      "default": 0,
+      "step": 1,
+      "widget": "segmented",
+      "tier": "expanded",
+      "choices": [
+        {
+          "label": "Single",
+          "value": 0
+        },
+        {
+          "label": "Multi",
+          "value": 1
+        },
+        {
+          "label": "Ext",
+          "value": 2
+        },
+        {
+          "label": "Ext Gated",
+          "value": 3
+        }
+      ]
+    }
+  },
+  "ports": [
+    {
+      "id": "gate",
+      "label": "GATE IN",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "in_cv",
+      "label": "CV IN",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "ramp_out",
+      "label": "RAMP OUT",
+      "direction": "out",
+      "type": "cv"
+    },
+    {
+      "id": "track_out",
+      "label": "TRK OUT",
+      "direction": "out",
+      "type": "cv"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

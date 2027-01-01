@@ -8,14 +8,14 @@ Fuentes cruzadas: `Source/Generated/ModuleSpecs.gen.h`, `WebUI/src/preview/wasmS
 
 | Categoria | Cobertura | Estado |
 | --- | --- | --- |
-| ModuleSpecs.gen.h (modulos) | 254/254 | ok |
-| ModuleSpecs.gen.h (ParamId) | 904/904 | ok |
-| wasmSync.mjs (MODULE_ID_TO_ENUM) | 254/254 | ok |
-| wasmSync.mjs (PARAM_KEY_TO_ID) | 904/904 | ok |
-| Fichas tecnicas ES/EN | 254/254 | ok |
-| Miniaturas WebP | 253/254 | falta |
+| ModuleSpecs.gen.h (modulos) | 260/260 | ok |
+| ModuleSpecs.gen.h (ParamId) | 938/938 | ok |
+| wasmSync.mjs (MODULE_ID_TO_ENUM) | 260/260 | ok |
+| wasmSync.mjs (PARAM_KEY_TO_ID) | 938/938 | ok |
+| Fichas tecnicas ES/EN | 260/260 | ok |
+| Miniaturas WebP | 259/260 | falta |
 
-Catalogo: 254 modulos, 904 parametros numericos y 1 parametro de texto
+Catalogo: 260 modulos, 938 parametros numericos y 1 parametro de texto
 (`expr_audio.formula`, que vive en `TextParamId`/`kTextParams` y no cuenta como `ParamId`).
 
 Codigo, fichas y miniaturas al 100%.
@@ -134,6 +134,12 @@ Codigo, fichas y miniaturas al 100%.
 | `macro_osc` | osc | 8 | ok | ok | ok | ok |
 | `master_limiter` | fx | 3 | ok | ok | ok | ok |
 | `math_ops` | utility | 2 | ok | ok | ok | ok |
+| `matrix6k_dco` | osc | 7 | ok | ok | ok | ok |
+| `matrix6k_env` | env | 7 | ok | ok | ok | ok |
+| `matrix6k_lfo` | lfo | 5 | ok | ok | ok | ok |
+| `matrix6k_ramp` | utility | 7 | ok | ok | ok | ok |
+| `matrix6k_vca` | vca | 3 | ok | ok | ok | ok |
+| `matrix6k_vcf` | filter | 5 | ok | ok | ok | ok |
 | `matrix_mixer_4x4` | utility | 16 | ok | ok | ok | ok |
 | `mi_beads` | fx | 8 | ok | ok | ok | ok |
 | `mi_blades` | filter | 7 | ok | ok | ok | ok |
