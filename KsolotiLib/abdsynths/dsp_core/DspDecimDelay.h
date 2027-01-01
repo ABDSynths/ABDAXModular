@@ -1,3 +1,4 @@
+// LÍMITE < 300 superado (2027-01-01). EXCEPCIÓN: módulo DSP portado desde ABDShared/DspEffects para KsolotiLib.
 /*
   ==============================================================================
 

@@ -1,3 +1,4 @@
+// LÍMITE < 300 superado (2027-01-01). EXCEPCIÓN: módulo DSP portado desde ABDShared/DspCore para KsolotiLib.
 // ============================================================================
 // ABDShared — DspCore/DspNeuronEnvelope.h
 // Generadores de envolvente de alta precisión Hartmann Neuron:
