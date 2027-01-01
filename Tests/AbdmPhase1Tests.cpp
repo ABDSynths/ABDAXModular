@@ -7250,6 +7250,43 @@ int main()
             }
         }
 
+        // sys8_osc1 -> sys8_vcf -> sys8_vca (with sys8_env) patch smoke
+        {
+            auto osc1 = createWave1Module(spec::ModuleId::sys8_osc1);
+            auto vcf  = createWave1Module(spec::ModuleId::sys8_vcf);
+            auto env  = createWave1Module(spec::ModuleId::sys8_env);
+            auto vca  = createWave1Module(spec::ModuleId::sys8_vca);
+            check(osc1 && vcf && env && vca, "sys8 modules instantiated");
+            osc1->prepare(48000.0, 16); osc1->reset();
+            vcf->prepare(48000.0, 16); vcf->reset();
+            env->prepare(48000.0, 16); env->reset();
+            vca->prepare(48000.0, 16); vca->reset();
+            ProcessContext ctx{48000.0, 16, 120.0, false, nullptr};
+            PortBus oscIn[2]{}, oscOut[2]{}, envIn[1]{}, envOut[1]{}, vcfIn[4]{}, vcfOut[1]{}, vcaIn[2]{}, vcaOut[1]{};
+            for (auto& b : oscIn) b.activeChannels = 1;
+            for (auto& b : envIn) { b.activeChannels = 1; std::fill_n(b.data[0], 16, 1.0f); }
+            for (auto& b : vcfIn) b.activeChannels = 1;
+            for (auto& b : vcaIn) b.activeChannels = 1;
+            float energy = 0.0f;
+            for (int chunk = 0; chunk < 32; ++chunk)
+            {
+                osc1->process(ctx, oscIn, oscOut);
+                env->process(ctx, envIn, envOut);
+                std::copy_n(oscOut[0].data[0], 16, vcfIn[0].data[0]);
+                std::copy_n(envOut[0].data[0], 16, vcfIn[2].data[0]);
+                vcf->process(ctx, vcfIn, vcfOut);
+                std::copy_n(vcfOut[0].data[0], 16, vcaIn[0].data[0]);
+                std::copy_n(envOut[0].data[0], 16, vcaIn[1].data[0]);
+                vca->process(ctx, vcaIn, vcaOut);
+                for (int i = 0; i < 16; ++i)
+                {
+                    check(std::isfinite(vcaOut[0].data[0][i]), "sys8 patch finite");
+                    energy += std::fabs(vcaOut[0].data[0][i]);
+                }
+            }
+            check(energy > 1e-3f, "sys8_osc1 -> sys8_vcf -> sys8_vca renders audible audio");
+        }
+
         std::cout << "ALL_PHASE1_CORE_TESTS_PASSED (88/88)\n";
         return 0;
     }

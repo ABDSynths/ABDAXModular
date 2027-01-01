@@ -1,0 +1,177 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sys8_vcf",
+  "metadata": {
+    "name": "SYS-8 VCF",
+    "family": "filter",
+    "version": "1.0.0",
+    "description": "Filtro multimodo de 6 tipos y 8 variaciones con HPF en serie del Roland SYSTEM-8.",
+    "tags": [
+      "filter",
+      "vcf",
+      "roland",
+      "system-8",
+      "acb",
+      "hpf"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 10
+    }
+  },
+  "params": {
+    "cutoff": {
+      "label": "Cutoff",
+      "min": 0,
+      "max": 1,
+      "default": 0.71,
+      "step": 0.01,
+      "units": ""
+    },
+    "resonance": {
+      "label": "Resonance",
+      "min": 0,
+      "max": 1,
+      "default": 0.16,
+      "step": 0.01,
+      "units": ""
+    },
+    "hpf": {
+      "label": "HPF",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "env_amt": {
+      "label": "Env Amt",
+      "min": -1,
+      "max": 1,
+      "default": 0.19,
+      "step": 0.01,
+      "units": ""
+    },
+    "key_track": {
+      "label": "Key",
+      "min": -1,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "tier": "expanded",
+      "units": ""
+    },
+    "type": {
+      "label": "Type",
+      "min": 0,
+      "max": 5,
+      "default": 0,
+      "step": 1,
+      "widget": "segmented",
+      "choices": [
+        {
+          "label": "LPF -24 dB",
+          "value": 0
+        },
+        {
+          "label": "LPF -18 dB",
+          "value": 1
+        },
+        {
+          "label": "LPF -12 dB",
+          "value": 2
+        },
+        {
+          "label": "HPF -12 dB",
+          "value": 3
+        },
+        {
+          "label": "HPF -18 dB",
+          "value": 4
+        },
+        {
+          "label": "HPF -24 dB",
+          "value": 5
+        }
+      ]
+    },
+    "variation": {
+      "label": "Var",
+      "min": 1,
+      "max": 8,
+      "default": 1,
+      "step": 1,
+      "widget": "segmented",
+      "choices": [
+        {
+          "label": "V1",
+          "value": 1
+        },
+        {
+          "label": "V2",
+          "value": 2
+        },
+        {
+          "label": "V3",
+          "value": 3
+        },
+        {
+          "label": "V4",
+          "value": 4
+        },
+        {
+          "label": "V5",
+          "value": 5
+        },
+        {
+          "label": "V6",
+          "value": 6
+        },
+        {
+          "label": "V7",
+          "value": 7
+        },
+        {
+          "label": "V8",
+          "value": 8
+        }
+      ]
+    }
+  },
+  "ports": [
+    {
+      "id": "in",
+      "label": "IN",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "filter_lfo_in",
+      "label": "FLT LFO IN",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "filter_env_in",
+      "label": "FLT ENV IN",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "v_oct",
+      "label": "V/OCT",
+      "direction": "in",
+      "type": "cv"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

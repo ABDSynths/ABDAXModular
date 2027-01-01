@@ -8,14 +8,14 @@ Fuentes cruzadas: `Source/Generated/ModuleSpecs.gen.h`, `WebUI/src/preview/wasmS
 
 | Categoria | Cobertura | Estado |
 | --- | --- | --- |
-| ModuleSpecs.gen.h (modulos) | 244/244 | ok |
-| ModuleSpecs.gen.h (ParamId) | 848/848 | ok |
-| wasmSync.mjs (MODULE_ID_TO_ENUM) | 244/244 | ok |
-| wasmSync.mjs (PARAM_KEY_TO_ID) | 848/848 | ok |
-| Fichas tecnicas ES/EN | 244/244 | ok |
-| Miniaturas WebP | 243/244 | falta |
+| ModuleSpecs.gen.h (modulos) | 254/254 | ok |
+| ModuleSpecs.gen.h (ParamId) | 904/904 | ok |
+| wasmSync.mjs (MODULE_ID_TO_ENUM) | 254/254 | ok |
+| wasmSync.mjs (PARAM_KEY_TO_ID) | 904/904 | ok |
+| Fichas tecnicas ES/EN | 254/254 | ok |
+| Miniaturas WebP | 243/254 | falta |
 
-Catalogo: 244 modulos, 848 parametros numericos y 1 parametro de texto
+Catalogo: 254 modulos, 904 parametros numericos y 1 parametro de texto
 (`expr_audio.formula`, que vive en `TextParamId`/`kTextParams` y no cuenta como `ParamId`).
 
 Codigo, fichas y miniaturas al 100%.
@@ -245,6 +245,16 @@ Codigo, fichas y miniaturas al 100%.
 | `sys1m_scatter` | fx | 3 | ok | ok | ok | ok |
 | `sys1m_vca` | vca | 2 | ok | ok | ok | ok |
 | `sys1m_vcf` | filter | 7 | ok | ok | ok | ok |
+| `sys8_env` | env | 5 | ok | ok | ok | falta |
+| `sys8_fx` | fx | 9 | ok | ok | ok | falta |
+| `sys8_lfo` | lfo | 6 | ok | ok | ok | falta |
+| `sys8_mixer` | utility | 5 | ok | ok | ok | falta |
+| `sys8_osc1` | osc | 7 | ok | ok | ok | falta |
+| `sys8_osc2` | osc | 8 | ok | ok | ok | falta |
+| `sys8_osc3` | osc | 3 | ok | ok | ok | falta |
+| `sys8_pitch_env` | env | 3 | ok | ok | ok | falta |
+| `sys8_vca` | vca | 3 | ok | ok | ok | falta |
+| `sys8_vcf` | filter | 7 | ok | ok | ok | falta |
 | `tape_delay` | fx | 6 | ok | ok | ok | ok |
 | `tb303_vcf` | filter | 2 | ok | ok | ok | ok |
 | `tiar_fold` | fx | 1 | ok | ok | ok | ok |

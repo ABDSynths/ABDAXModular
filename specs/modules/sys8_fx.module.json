@@ -1,0 +1,208 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sys8_fx",
+  "metadata": {
+    "name": "SYS-8 FX",
+    "family": "fx",
+    "version": "1.0.0",
+    "description": "Bus triple de efectos estéreo (6 Pedales, 6 Delay/Chorus, 6 Reverb) del Roland SYSTEM-8.",
+    "tags": [
+      "fx",
+      "delay",
+      "chorus",
+      "reverb",
+      "roland",
+      "system-8",
+      "acb"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 10
+    }
+  },
+  "params": {
+    "fx_type": {
+      "label": "MFX",
+      "min": 0,
+      "max": 5,
+      "default": 0,
+      "step": 1,
+      "widget": "segmented",
+      "choices": [
+        {
+          "label": "OD",
+          "value": 0
+        },
+        {
+          "label": "DS",
+          "value": 1
+        },
+        {
+          "label": "MT",
+          "value": 2
+        },
+        {
+          "label": "FZ",
+          "value": 3
+        },
+        {
+          "label": "CR",
+          "value": 4
+        },
+        {
+          "label": "PH",
+          "value": 5
+        }
+      ]
+    },
+    "fx_depth": {
+      "label": "MFX Depth",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "fx_tone": {
+      "label": "MFX Tone",
+      "min": -1,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "tier": "expanded",
+      "units": ""
+    },
+    "dly_type": {
+      "label": "Dly/Cho",
+      "min": 0,
+      "max": 5,
+      "default": 0,
+      "step": 1,
+      "widget": "segmented",
+      "choices": [
+        {
+          "label": "DLY",
+          "value": 0
+        },
+        {
+          "label": "PAN",
+          "value": 1
+        },
+        {
+          "label": "CH1",
+          "value": 2
+        },
+        {
+          "label": "CH2",
+          "value": 3
+        },
+        {
+          "label": "FL",
+          "value": 4
+        },
+        {
+          "label": "DLY+CH",
+          "value": 5
+        }
+      ]
+    },
+    "dly_level": {
+      "label": "Dly Lvl",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "dly_time": {
+      "label": "Dly Time",
+      "min": 0,
+      "max": 1,
+      "default": 0.38,
+      "step": 0.01,
+      "tier": "expanded",
+      "units": ""
+    },
+    "rev_type": {
+      "label": "Reverb",
+      "min": 0,
+      "max": 5,
+      "default": 4,
+      "step": 1,
+      "widget": "segmented",
+      "choices": [
+        {
+          "label": "AMBI",
+          "value": 0
+        },
+        {
+          "label": "ROOM",
+          "value": 1
+        },
+        {
+          "label": "HALL1",
+          "value": 2
+        },
+        {
+          "label": "HALL2",
+          "value": 3
+        },
+        {
+          "label": "PLATE",
+          "value": 4
+        },
+        {
+          "label": "MOD",
+          "value": 5
+        }
+      ]
+    },
+    "rev_level": {
+      "label": "Rev Lvl",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "rev_time": {
+      "label": "Rev Time",
+      "min": 0,
+      "max": 1,
+      "default": 0.71,
+      "step": 0.01,
+      "tier": "expanded",
+      "units": ""
+    }
+  },
+  "ports": [
+    {
+      "id": "in_l",
+      "label": "IN L",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_r",
+      "label": "IN R",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "out_l",
+      "label": "OUT L",
+      "direction": "out",
+      "type": "audio"
+    },
+    {
+      "id": "out_r",
+      "label": "OUT R",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

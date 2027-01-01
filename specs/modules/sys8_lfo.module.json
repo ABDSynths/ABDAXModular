@@ -1,0 +1,151 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sys8_lfo",
+  "metadata": {
+    "name": "SYS-8 LFO",
+    "family": "lfo",
+    "version": "1.0.0",
+    "description": "LFO de 6 ondas y 3 variaciones con Fade Time, Key Trig y Trig Env del Roland SYSTEM-8.",
+    "tags": [
+      "lfo",
+      "mod",
+      "roland",
+      "system-8",
+      "acb"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 10
+    }
+  },
+  "params": {
+    "rate": {
+      "label": "Rate",
+      "min": 0,
+      "max": 1,
+      "default": 0.33,
+      "step": 0.01,
+      "units": ""
+    },
+    "fade": {
+      "label": "Fade",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "wave": {
+      "label": "Wave",
+      "min": 0,
+      "max": 5,
+      "default": 0,
+      "step": 1,
+      "widget": "segmented",
+      "choices": [
+        {
+          "label": "SIN",
+          "value": 0
+        },
+        {
+          "label": "TRI",
+          "value": 1
+        },
+        {
+          "label": "SAW",
+          "value": 2
+        },
+        {
+          "label": "SQR",
+          "value": 3
+        },
+        {
+          "label": "S&H",
+          "value": 4
+        },
+        {
+          "label": "RND",
+          "value": 5
+        }
+      ]
+    },
+    "variation": {
+      "label": "Var",
+      "min": 1,
+      "max": 3,
+      "default": 1,
+      "step": 1,
+      "widget": "segmented",
+      "choices": [
+        {
+          "label": "V1",
+          "value": 1
+        },
+        {
+          "label": "V2",
+          "value": 2
+        },
+        {
+          "label": "V3",
+          "value": 3
+        }
+      ]
+    },
+    "key_trig": {
+      "label": "Key Trig",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 1,
+      "widget": "toggle",
+      "tier": "expanded",
+      "choices": [
+        {
+          "label": "Off",
+          "value": 0
+        },
+        {
+          "label": "On",
+          "value": 1
+        }
+      ]
+    },
+    "trig_env": {
+      "label": "Trig Env",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 1,
+      "widget": "toggle",
+      "tier": "expanded",
+      "choices": [
+        {
+          "label": "Off",
+          "value": 0
+        },
+        {
+          "label": "On",
+          "value": 1
+        }
+      ]
+    }
+  },
+  "ports": [
+    {
+      "id": "sync_in",
+      "label": "SYNC IN",
+      "direction": "in",
+      "type": "gate"
+    },
+    {
+      "id": "lfo_out",
+      "label": "LFO OUT",
+      "direction": "out",
+      "type": "cv"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

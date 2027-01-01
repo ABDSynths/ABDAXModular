@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sys8_mixer",
+  "metadata": {
+    "name": "SYS-8 MIXER",
+    "family": "utility",
+    "version": "1.0.0",
+    "description": "Mezclador de 4 canales (OSC1, OSC2, OSC3, Noise White/Pink) del Roland SYSTEM-8.",
+    "tags": [
+      "mixer",
+      "noise",
+      "roland",
+      "system-8",
+      "acb"
+    ],
+    "defaultSkin": "industrial",
+    "rack": {
+      "hp": 8
+    }
+  },
+  "params": {
+    "osc1": {
+      "label": "OSC 1",
+      "min": 0,
+      "max": 1,
+      "default": 0.78,
+      "step": 0.01,
+      "units": ""
+    },
+    "osc2": {
+      "label": "OSC 2",
+      "min": 0,
+      "max": 1,
+      "default": 0.35,
+      "step": 0.01,
+      "units": ""
+    },
+    "osc3": {
+      "label": "OSC 3",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "noise": {
+      "label": "Noise",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "step": 0.01,
+      "units": ""
+    },
+    "noise_type": {
+      "label": "Noise Type",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 1,
+      "widget": "segmented",
+      "choices": [
+        {
+          "label": "Pink",
+          "value": 0
+        },
+        {
+          "label": "White",
+          "value": 1
+        }
+      ]
+    }
+  },
+  "ports": [
+    {
+      "id": "in_1",
+      "label": "OSC 1",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_2",
+      "label": "OSC 2",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "in_3",
+      "label": "OSC 3",
+      "direction": "in",
+      "type": "audio"
+    },
+    {
+      "id": "mix_out",
+      "label": "MIX OUT",
+      "direction": "out",
+      "type": "audio"
+    }
+  ],
+  "telemetry": [],
+  "export": {
+    "profile": "desktop_only"
+  }
+}

@@ -46,6 +46,7 @@
 #include "Modules/Wave38MutableModules.h"
 #include "Modules/FxRackIoModule.h"
 #include "Modules/Sys1mModules.h"
+#include "Modules/Sys8Modules.h"
 
 #include <algorithm>
 #include <cmath>
@@ -292,6 +293,7 @@ std::shared_ptr<IModuleDsp> createWave1Module(spec::ModuleId id)
         case spec::ModuleId::fx_rack_io: return std::make_shared<FxRackIoModule>();
         default:
             if (auto m = createSys1mModule(id)) return m;
+            if (auto m = createSys8Module(id)) return m;
             return std::make_shared<PassThruDspModule>(id);
     }
 }

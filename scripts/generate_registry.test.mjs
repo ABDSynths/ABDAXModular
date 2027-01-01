@@ -26,7 +26,10 @@ const FOUNDERS = [
   'precision_adder', 'pulse_stretch', 'pulse_timer', 'quad_sine', 'quad_vca', 'quantizer', 'rand_cv', 'rectifier', 'resonator', 'reverb_fdn', 'rfft', 'rifft',
   'ring_mod', 'rngs_chorus', 'rngs_ensemble', 'rngs_reverb', 'rotary_speaker', 'sample_and_hold', 'sample_player', 'schmitt_trigger', 'seq_switch_1_4', 'seq_switch_4_1', 'shimmer_delay', 'signal_conv',
   'sine_harmonics', 'slew_glide', 'slew_limiter', 'solina_ensemble', 'spectral_delay', 'step_counter', 'step_seq_16', 'stereo_lp', 'stereo_vol', 'stereo_width',
-  'stomp_drive', 'sub_octave', 'supersaw', 'supersquare', 'svf_moffatt_12db', 'sync_saw', 'sync_square', 'sys1m_amp', 'sys1m_lfo', 'sys1m_osc', 'sys1m_scatter', 'sys1m_vcf', 'tape_delay', 'tb303_vcf', 'tiar_fold', 'tiar_lphp1', 'tiar_selfpm',
+  'stomp_drive', 'sub_octave', 'supersaw', 'supersquare', 'svf_moffatt_12db', 'sync_saw', 'sync_square',
+  'sys1m_env', 'sys1m_lfo', 'sys1m_mixer', 'sys1m_noise', 'sys1m_osc', 'sys1m_pitch_env', 'sys1m_scatter', 'sys1m_vca', 'sys1m_vcf',
+  'sys8_env', 'sys8_fx', 'sys8_lfo', 'sys8_mixer', 'sys8_osc1', 'sys8_osc2', 'sys8_osc3', 'sys8_pitch_env', 'sys8_vca', 'sys8_vcf',
+  'tape_delay', 'tb303_vcf', 'tiar_fold', 'tiar_lphp1', 'tiar_selfpm',
   'toggle_ff', 'tri_vco', 'triggered_buffer', 'tuner', 'turing_seq', 'user_sampler', 'vca', 'vcf', 'vco', 'vocal_filter',
   'vocoder', 'vox_osc', 'vu_scope', 'wave_shaper', 'wavefolder', 'wavetable_osc', 'window_shape', 'xy_pad',
 ];
@@ -44,7 +47,7 @@ function walk(directory) {
   });
 }
 
-test('los 235 manifiestos del catalogo validan sin errores', () => {
+test('los 254 manifiestos del catalogo validan sin errores', () => {
   assert.deepEqual(SPECS.map((spec) => spec.id).sort(), FOUNDERS);
   assert.deepEqual(validateSpecs(SPECS), []);
   for (const spec of SPECS) assert.deepEqual(validateModuleSpec(spec), [], spec.id);
