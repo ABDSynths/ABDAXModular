@@ -47,12 +47,9 @@
 #include "Modules/FxRackIoModule.h"
 #include "Modules/Sys1mModules.h"
 #include "Modules/Sys8Modules.h"
-
 #include <algorithm>
 #include <cmath>
-
 namespace abd::axmod::dsp {
-
 std::shared_ptr<IModuleDsp> createWave1Module(spec::ModuleId id)
 {
     switch (id)
@@ -297,5 +294,4 @@ std::shared_ptr<IModuleDsp> createWave1Module(spec::ModuleId id)
             return std::make_shared<PassThruDspModule>(id);
     }
 }
-
 } // namespace abd::axmod::dsp

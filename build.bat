@@ -24,7 +24,6 @@ if /I "%~2"=="plugin" set "BUILD_MODE=plugin"
 where node >nul 2>&1
 if not errorlevel 1 goto node_ok
 if exist "%LOCALAPPDATA%\nvm\v24.21.0\node.exe" set "PATH=%LOCALAPPDATA%\nvm\v24.21.0;%PATH%"
-if exist "C:\Program Files\nodejs\node.exe" set "PATH=C:\Program Files\nodejs;%PATH%"
 where node >nul 2>&1
 if not errorlevel 1 goto node_ok
 echo [ERROR] Node.js no encontrado en PATH ni en rutas estandar.
@@ -33,8 +32,8 @@ goto error_exit
 
 set "CMAKE_EXE="
 set "CTEST_EXE="
-if exist "D:\desarrollos\cmake\bin\cmake.exe" set "CMAKE_EXE=D:\desarrollos\cmake\bin\cmake.exe"
-if exist "D:\desarrollos\cmake\bin\ctest.exe" set "CTEST_EXE=D:\desarrollos\cmake\bin\ctest.exe"
+if defined CMAKE_BIN if exist "%CMAKE_BIN%\cmake.exe" set "CMAKE_EXE=%CMAKE_BIN%\cmake.exe"
+if defined CMAKE_BIN if exist "%CMAKE_BIN%\ctest.exe" set "CTEST_EXE=%CMAKE_BIN%\ctest.exe"
 if not defined CMAKE_EXE (
     for %%C in (cmake.exe) do set "CMAKE_EXE=%%~$PATH:C"
 )
@@ -42,11 +41,11 @@ if not defined CTEST_EXE (
     for %%T in (ctest.exe) do set "CTEST_EXE=%%~$PATH:T"
 )
 if not defined CMAKE_EXE (
-    echo [ERROR] CMake no encontrado en D:\desarrollos\cmake\bin ni en PATH.
+    echo [ERROR] CMake no encontrado en CMAKE_BIN ni en PATH.
     goto error_exit
 )
 if not defined CTEST_EXE (
-    echo [ERROR] CTest no encontrado en D:\desarrollos\cmake\bin ni en PATH.
+    echo [ERROR] CTest no encontrado en CMAKE_BIN ni en PATH.
     goto error_exit
 )
 

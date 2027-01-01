@@ -18,57 +18,6 @@ inline float readPort(const PortBus* inputs, int portIdx, std::uint32_t ch, std:
 }
 } // namespace
 
-void Sys8LfoModule::prepare(double sampleRate, std::uint32_t) noexcept
-{
-    sr_ = static_cast<float>(sampleRate > 1000.0 ? sampleRate : 48000.0);
-    voice_.prepare(sampleRate);
-    reset();
-}
-
-void Sys8LfoModule::reset() noexcept
-{
-    voice_.reset();
-    voice_.rng = 0x13579BDFu;
-    prevSync_ = 0.0f;
-}
-
-void Sys8LfoModule::setParam(spec::ParamId param, float value) noexcept
-{
-    switch (param)
-    {
-        case spec::ParamId::sys8_lfo_rate: rate01_ = std::clamp(value, 0.0f, 1.0f); break;
-        case spec::ParamId::sys8_lfo_fade: fade01_ = std::clamp(value, 0.0f, 1.0f); break;
-        case spec::ParamId::sys8_lfo_wave: wave_ = std::clamp(static_cast<int>(std::lround(value)), 0, 5); break;
-        case spec::ParamId::sys8_lfo_variation: variation_ = std::clamp(static_cast<int>(std::lround(value)), 1, 3); break;
-        case spec::ParamId::sys8_lfo_key_trig: keyTrig_ = (value >= 0.5f); break;
-        case spec::ParamId::sys8_lfo_trig_env: trigEnv_ = (value >= 0.5f); break;
-        default: break;
-    }
-}
-
-void Sys8LfoModule::process(const ProcessContext& ctx, const PortBus* inputs, PortBus* outputs) noexcept
-{
-    if (!outputs) return;
-    const std::uint32_t n = std::min<std::uint32_t>(ctx.numSamples, static_cast<std::uint32_t>(kSubBlockSize));
-    setOutputChannels(outputs, 1, 1);
-
-    abd::abdrsys8::plugin::Sys8Patch p{};
-    p.lfoWave = wave_;
-    p.lfoVar = variation_;
-    p.lfoRateHz = abd::abdrsys8::plugin::curves::lfoRateHz(rate01_);
-    p.lfoFadeMs = abd::abdrsys8::plugin::curves::lfoFadeMs(fade01_);
-    p.lfoKeyTrig = keyTrig_;
-    p.lfoTrigEnv = trigEnv_;
-
-    for (std::uint32_t i = 0; i < n; ++i)
-    {
-        const float sync = readPort(inputs, 0, 0, i);
-        if (sync > 0.5f && prevSync_ <= 0.5f) { voice_.lfoPhase = 0.0f; voice_.lfoFade = (p.lfoFadeMs <= 2.0f) ? 1.0f : 0.0f; }
-        prevSync_ = sync;
-        outputs[0].data[0][i] = PortBus::sanitizeSample(abd::abdrsys8::plugin::detail::stepLfo(voice_, p, sr_));
-    }
-}
-
 void Sys8Osc1Module::prepare(double sampleRate, std::uint32_t) noexcept
 {
     sr_ = static_cast<float>(sampleRate > 1000.0 ? sampleRate : 48000.0);

@@ -12,6 +12,17 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 include(CTest)
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Source/Generated/ModuleSpecs.gen.h")
+    find_program(ABD_NODE_EXE node REQUIRED)
+    execute_process(
+        COMMAND "${ABD_NODE_EXE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/generate_registry.mjs"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        RESULT_VARIABLE _abdm_gen_rc
+    )
+    if(NOT _abdm_gen_rc EQUAL 0)
+        message(FATAL_ERROR "Failed to generate Source/Generated/ModuleSpecs.gen.h")
+    endif()
+endif()
 include("${CMAKE_CURRENT_SOURCE_DIR}/DspSources.cmake")
 
 add_library(ABDAXModular_SharedDsp STATIC ${ABDM_SHARED_DSP_SOURCES})
