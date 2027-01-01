@@ -8,14 +8,14 @@ Fuentes cruzadas: `Source/Generated/ModuleSpecs.gen.h`, `WebUI/src/preview/wasmS
 
 | Categoria | Cobertura | Estado |
 | --- | --- | --- |
-| ModuleSpecs.gen.h (modulos) | 235/235 | ok |
-| ModuleSpecs.gen.h (ParamId) | 809/809 | ok |
-| wasmSync.mjs (MODULE_ID_TO_ENUM) | 235/235 | ok |
-| wasmSync.mjs (PARAM_KEY_TO_ID) | 809/809 | ok |
-| Fichas tecnicas ES/EN | 235/235 | ok |
-| Miniaturas WebP | 234/235 | falta |
+| ModuleSpecs.gen.h (modulos) | 244/244 | ok |
+| ModuleSpecs.gen.h (ParamId) | 848/848 | ok |
+| wasmSync.mjs (MODULE_ID_TO_ENUM) | 244/244 | ok |
+| wasmSync.mjs (PARAM_KEY_TO_ID) | 848/848 | ok |
+| Fichas tecnicas ES/EN | 244/244 | ok |
+| Miniaturas WebP | 243/244 | falta |
 
-Catalogo: 235 modulos, 809 parametros numericos y 1 parametro de texto
+Catalogo: 244 modulos, 848 parametros numericos y 1 parametro de texto
 (`expr_audio.formula`, que vive en `TextParamId`/`kTextParams` y no cuenta como `ParamId`).
 
 Codigo, fichas y miniaturas al 100%.
@@ -236,6 +236,15 @@ Codigo, fichas y miniaturas al 100%.
 | `svf_moffatt_12db` | filter | 3 | ok | ok | ok | ok |
 | `sync_saw` | osc | 1 | ok | ok | ok | ok |
 | `sync_square` | osc | 1 | ok | ok | ok | ok |
+| `sys1m_env` | env | 5 | ok | ok | ok | ok |
+| `sys1m_lfo` | lfo | 5 | ok | ok | ok | ok |
+| `sys1m_mixer` | utility | 4 | ok | ok | ok | ok |
+| `sys1m_noise` | utility | 1 | ok | ok | ok | ok |
+| `sys1m_osc` | osc | 9 | ok | ok | ok | ok |
+| `sys1m_pitch_env` | env | 3 | ok | ok | ok | ok |
+| `sys1m_scatter` | fx | 3 | ok | ok | ok | ok |
+| `sys1m_vca` | vca | 2 | ok | ok | ok | ok |
+| `sys1m_vcf` | filter | 7 | ok | ok | ok | ok |
 | `tape_delay` | fx | 6 | ok | ok | ok | ok |
 | `tb303_vcf` | filter | 2 | ok | ok | ok | ok |
 | `tiar_fold` | fx | 1 | ok | ok | ok | ok |

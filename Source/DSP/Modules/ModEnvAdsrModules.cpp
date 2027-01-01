@@ -28,6 +28,9 @@ float timeModFactor(float cv) noexcept
 
 } // namespace
 
+// Envolvente Eurorack generica en segundos (0.001..10/15 s, modulación CV por octava).
+// No usa seleccion de tabla DualCurveAdsr por diseño; las envolventes calibradas por
+// hardware (Sys1mEnvModule y Sys1mPitchEnvModule en Sys1mModules.h) si la comparten.
 void AdsrModule::prepare(double sampleRate, std::uint32_t) noexcept
 {
     for (auto& env : env_) env.prepare(sampleRate);

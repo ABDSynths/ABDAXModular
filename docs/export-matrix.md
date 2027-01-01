@@ -1,4 +1,4 @@
-# Matriz de exportacion .axp / .pd de los 235 modulos
+# Matriz de exportacion .axp / .pd de los 244 modulos
 
 Auditoria de `scripts/export_matrix_audit.mjs` sobre `specs/modules/*.module.json`.
 Cada modulo se monta en un mini-patch sintetico `midi_cv -> modulo -> audio_out`, se resuelve con
@@ -10,17 +10,17 @@ del XML se contrastan con `specs/ksoloti/ksoloti_index.json` resolviendo el `typ
 
 | Metrica | Resultado |
 | --- | --- |
-| Modulos auditados | 235 |
-| Perfiles | portable 115, desktop_only 114, visual_thru 6 |
+| Modulos auditados | 244 |
+| Perfiles | portable 115, desktop_only 123, visual_thru 6 |
 | Excepciones | 0 |
-| Objeto .axp emitido | 113/235 |
-| Objeto .pd emitido | 27/235 |
-| Avisos desktop_only | 114/114 |
+| Objeto .axp emitido | 113/244 |
+| Objeto .pd emitido | 27/244 |
+| Avisos desktop_only | 123/123 |
 | Modulos portable con incidencia de indice | 0 |
 
 ## Hallazgos
 
-Sin incidencias: los 235 manifiestos resuelven su objeto, inlets y outlets contra `ksoloti_index.json`.
+Sin incidencias: los 244 manifiestos resuelven su objeto, inlets y outlets contra `ksoloti_index.json`.
 
 Nota: el indice no declara inlets ni outlets en 0 modulos emitidos; ahi la comprobacion de puertos queda como nota, no como fallo.
 
@@ -152,7 +152,7 @@ Nota: el indice no declara inlets ni outlets en 0 modulos emitidos; ahi la compr
 
 ## desktop_only
 
-Los 114 modulos `desktop_only` no emiten objeto a ningun formato: `ana_kick`, `audio_in_8`, `audio_out_8`, `auto_pan`, `bernoulli_gate`, `bitrazer_vcf`, `blank_panel`, `bonk`, `braids_macro`, `buttercoef3`, `cabinet_dist`, `chaos_lfo`, `chord_gen`, `chorus`, `chorus_d`, `clock_multiplier`, `clock_sync`, `combulator`, `complex_mod`, `const_cv`, `convolution`, `cz_env8`, `decim_delay`, `drift_hub`, `drum_synth`, `ducking_delay`, `dwgs_osc`, `enhancer`, `env_4l4t`, `env_analog`, `euclidean_seq`, `expr_audio`, `fair_comp`, `fft_complex`, `fft_filter`, `filter_bank`, `flanger`, `freq_shifter`, `fx_rack_io`, `hilbert`, `ifft_complex`, `juno_vcf`, `karplus_string`, `keyb_split`, `lfo_analog`, `low_pass_gate`, `master_limiter`, `matrix_mixer_4x4`, `mi_beads`, `mi_blades`, `mi_edges`, `mi_elements`, `mi_frames`, `mi_grids`, `mi_marbles`, `mi_peaks`, `mi_plaits`, `mi_ripples`, `mi_stages`, `mi_streams`, `mi_tides`, `mi_warps`, `midas_eq`, `minmg_vco`, `mod_seq_16`, `ms2000_ensemble`, `ms20_vcf`, `mseg`, `multi_tap_delay`, `multiladder`, `nimbus_granular`, `noise_gate`, `note_detect`, `octave_switch`, `partial_gen`, `pattern_freeze`, `pattern_gen`, `peak_hold`, `phaser4`, `physical_bar`, `ping_pong_delay`, `pitch_shifter`, `pole_zero`, `pole_zero_c`, `poly_merge`, `poly_split`, `poly_spread`, `poly_sum`, `precision_adder`, `quad_vca`, `resonator`, `reverb_fdn`, `rfft`, `rifft`, `ring_mod`, `rotary_speaker`, `sample_player`, `seq_switch_1_4`, `seq_switch_4_1`, `shimmer_delay`, `solina_ensemble`, `spectral_delay`, `stereo_width`, `sub_octave`, `svf_moffatt_12db`, `tape_delay`, `tb303_vcf`, `turing_seq`, `vocal_filter`, `vocoder`, `vox_osc`, `wave_shaper`, `wavefolder`, `xy_pad`.
+Los 123 modulos `desktop_only` no emiten objeto a ningun formato: `ana_kick`, `audio_in_8`, `audio_out_8`, `auto_pan`, `bernoulli_gate`, `bitrazer_vcf`, `blank_panel`, `bonk`, `braids_macro`, `buttercoef3`, `cabinet_dist`, `chaos_lfo`, `chord_gen`, `chorus`, `chorus_d`, `clock_multiplier`, `clock_sync`, `combulator`, `complex_mod`, `const_cv`, `convolution`, `cz_env8`, `decim_delay`, `drift_hub`, `drum_synth`, `ducking_delay`, `dwgs_osc`, `enhancer`, `env_4l4t`, `env_analog`, `euclidean_seq`, `expr_audio`, `fair_comp`, `fft_complex`, `fft_filter`, `filter_bank`, `flanger`, `freq_shifter`, `fx_rack_io`, `hilbert`, `ifft_complex`, `juno_vcf`, `karplus_string`, `keyb_split`, `lfo_analog`, `low_pass_gate`, `master_limiter`, `matrix_mixer_4x4`, `mi_beads`, `mi_blades`, `mi_edges`, `mi_elements`, `mi_frames`, `mi_grids`, `mi_marbles`, `mi_peaks`, `mi_plaits`, `mi_ripples`, `mi_stages`, `mi_streams`, `mi_tides`, `mi_warps`, `midas_eq`, `minmg_vco`, `mod_seq_16`, `ms2000_ensemble`, `ms20_vcf`, `mseg`, `multi_tap_delay`, `multiladder`, `nimbus_granular`, `noise_gate`, `note_detect`, `octave_switch`, `partial_gen`, `pattern_freeze`, `pattern_gen`, `peak_hold`, `phaser4`, `physical_bar`, `ping_pong_delay`, `pitch_shifter`, `pole_zero`, `pole_zero_c`, `poly_merge`, `poly_split`, `poly_spread`, `poly_sum`, `precision_adder`, `quad_vca`, `resonator`, `reverb_fdn`, `rfft`, `rifft`, `ring_mod`, `rotary_speaker`, `sample_player`, `seq_switch_1_4`, `seq_switch_4_1`, `shimmer_delay`, `solina_ensemble`, `spectral_delay`, `stereo_width`, `sub_octave`, `svf_moffatt_12db`, `sys1m_env`, `sys1m_lfo`, `sys1m_mixer`, `sys1m_noise`, `sys1m_osc`, `sys1m_pitch_env`, `sys1m_scatter`, `sys1m_vca`, `sys1m_vcf`, `tape_delay`, `tb303_vcf`, `turing_seq`, `vocal_filter`, `vocoder`, `vox_osc`, `wave_shaper`, `wavefolder`, `xy_pad`.
 
 ## Uso
 

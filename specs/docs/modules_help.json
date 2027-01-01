@@ -5469,6 +5469,10 @@
       "en": [
         "Switch `Curve` to `FILTER` in the detail drawer to match the original hardware filter envelope response."
       ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil desktop_only: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "desktop_only profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
     }
   },
   "sys1m_lfo": {
@@ -5487,6 +5491,10 @@
       "en": [
         "Use CHAOS for smooth random drift or push Rate above 20 Hz for audio-rate modulation."
       ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil desktop_only: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "desktop_only profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
     }
   },
   "sys1m_mixer": {
@@ -5505,6 +5513,10 @@
       "en": [
         "Pushing channel levels past noon drives the Ladder filter musically just like the hardware."
       ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil desktop_only: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "desktop_only profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
     }
   },
   "sys1m_noise": {
@@ -5523,6 +5535,10 @@
       "en": [
         "Pink noise gives warm low-end body for percussion and wind; white noise adds crisp sibilance."
       ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil desktop_only: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "desktop_only profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
     }
   },
   "sys1m_osc": {
@@ -5541,6 +5557,10 @@
       "en": [
         "Instantiate two `sys1m_osc` modules to recreate OSC 1 + OSC 2 with Cross Mod or Hard Sync."
       ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil desktop_only: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "desktop_only profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
     }
   },
   "sys1m_pitch_env": {
@@ -5559,6 +5579,10 @@
       "en": [
         "Set `attack` to minimum with a short `decay` for punchy bass transients or analog kicks."
       ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil desktop_only: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "desktop_only profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
     }
   },
   "sys1m_scatter": {
@@ -5577,6 +5601,10 @@
       "en": [
         "Modulate `depth_cv` from a slow LFO or sequencer for evolving rhythmic stutter variations."
       ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil desktop_only: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "desktop_only profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
     }
   },
   "sys1m_vca": {
@@ -5595,6 +5623,10 @@
       "en": [
         "Pair with `fx_rack_io` algorithm #96 (`Tone/Crusher`) to recreate the full hardware AMP stage."
       ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil desktop_only: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "desktop_only profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
     }
   },
   "sys1m_vcf": {
@@ -5613,6 +5645,10 @@
       "en": [
         "Select `-12 dB` for open pads and `-24 dB` for resonant acid basslines."
       ]
+    },
+    "ksolotiNote": {
+      "es": "Perfil desktop_only: disponible solo en escritorio (VST3/Standalone); no hay objeto equivalente en Ksoloti y la exportación a hardware queda bloqueada.",
+      "en": "desktop_only profile: desktop only (VST3/Standalone); there is no equivalent Ksoloti object and hardware export is blocked."
     }
   },
   "tape_delay": {
