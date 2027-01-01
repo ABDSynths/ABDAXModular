@@ -49,6 +49,9 @@ const FX_SLOT_PARAM_FIELDS = Object.freeze({
   93: { time: 'p1', scale: 'p2', feedback: 'p3', fb: 'p3', damping: 'p4', damp: 'p4', rate: 'p5', depth: 'p6' },
   94: { satMode: 'p1', drive: 'p2', level: 'p3' },
   95: { dacRate: 'p1', reconCutoff: 'p2' },
+  99: { pedalType: 'p1', fxDepth: 'p2', fxTone: 'p3', ampTone: 'p4' },
+  100: { delayType: 'p1', delayTime: 'p2', dlyHiCut: 'p3', delayLevel: 'p4' },
+  101: { reverbType: 'p1', reverbTime: 'p2', preDelay: 'p3', reverbLevel: 'p4' },
 });
 
 export function fxSlotParamField(engine, key) {
