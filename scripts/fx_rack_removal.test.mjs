@@ -2,12 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { planFxRackRemoval } from '../WebUI/src/preview/fxRackRemoval.mjs';
 import { normalizeFxRack } from '../WebUI/src/io/fxRackPatch.mjs';
-import { HistoryManager } from '../WebUI/src/preview/historyManager.mjs';
 import { installSharedStubs } from './lib/testSharedStubs.mjs';
+import { createRemoveRig } from './lib/fxRackRemovalTestRig.mjs';
 
 installSharedStubs();
-const { createModuleEditWiring } = await import('../WebUI/src/preview/moduleEditWiring.mjs');
-const { cloneState, openAddModuleModal } = await import('../WebUI/src/preview/rackState.mjs');
+const { openAddModuleModal } = await import('../WebUI/src/preview/rackState.mjs');
 
 const rawFxRack = (engine = 1) => ({
   version: 1,
@@ -67,91 +66,6 @@ test('un borrado solo de cables no toca el rack', () => {
   assert.equal(plan.nextFxRack.ownerInstanceId, 'fx1');
 });
 
-// Integracion de createModuleEditWiring.removeModules (via onRemoveModule) con
-// HistoryManager real: el modal se representa por confirmFxRackRemoval, igual
-// que lo cablea app.mjs a openFxRackRemoveConfirmModal.
-const createRemoveRig = () => {
-  const allModules = [
-    { instanceId: 'vco1', moduleId: 'vco', params: { freq: 110 } },
-    { instanceId: 'fx1', moduleId: 'fx_rack_io', params: { mode: 0 } },
-    { instanceId: 'out1', moduleId: 'audio_out', params: {} },
-  ];
-  const makeCable = (fromInstance, fromPort, toInstance, toPort, color = null, normalled = false) => {
-    const id = `${fromInstance}.${fromPort}->${toInstance}.${toPort}`;
-    return { from: { instance: fromInstance, port: fromPort }, to: { instance: toInstance, port: toPort }, fromId: `${fromInstance}.${fromPort}`, toId: `${toInstance}.${toPort}`, color, normalled, id };
-  };
-  const initialCables = [
-    makeCable('vco1', 'out', 'fx1', 'in_l'),
-    makeCable('fx1', 'out_l', 'out1', 'in_l'),
-  ];
-  let cables = initialCables.map((c) => ({ ...c, from: { ...c.from }, to: { ...c.to } }));
-  const macroMap = {
-    macro_1: { instanceId: 'fx1', paramId: 'dry' },
-    macro_2: { instanceId: 'vco1', paramId: 'freq' },
-  };
-  let fxRack = normalizeFxRack({
-    version: 1, ownerInstanceId: 'fx1',
-    chassis: {
-      topology: 1, slotCount: 8, limiterEnabled: true, limiterCeilingDb: -0.2,
-      slots: [{ idx: 0, engine: 1, algoId: 'zita', mix: 0.75, p1: 0.3 }],
-    },
-  }, allModules);
-  assert.ok(fxRack, 'el fixture debe tener un fxRack valido');
-  const initial = {
-    modules: structuredClone(allModules),
-    cables: structuredClone(cables),
-    macros: structuredClone(macroMap),
-    fxRack: structuredClone(fxRack),
-  };
-
-  const cableManager = {
-    get cablesArray() { return cables; },
-    disconnectCable(id) { cables = cables.filter((c) => c.id !== id); },
-  };
-  const macroAssignments = [];
-  const notices = [];
-  const paramSets = [];
-  const audioCtrl = { assignMacro: (...args) => macroAssignments.push(args), setParam: (...args) => paramSets.push(args) };
-  const history = new HistoryManager({ maxSteps: 8, coalesceMs: 0 });
-  const snapshot = () => cloneState(allModules, cableManager.cablesArray, macroMap, { name: 'test' }, fxRack);
-  history.init(snapshot());
-  const commit = (label, mutate) => {
-    const res = mutate();
-    if (!res) return null;
-    history.push(snapshot(), label, { nowMs: Date.now() });
-    return res;
-  };
-  let confirmCalls = 0;
-  let confirmResult = false;
-  const wiring = createModuleEditWiring({
-    allModules,
-    cableManager,
-    macroMap,
-    audioCtrl,
-    commit,
-    getFxRack: () => fxRack,
-    setFxRack: (next) => { fxRack = next; },
-    confirmFxRackRemoval: async () => { confirmCalls += 1; return confirmResult; },
-    notify: (message, severity) => notices.push({ message, severity }),
-  });
-  const restore = (state) => {
-    allModules.length = 0;
-    allModules.push(...state.rack.modules.map((m) => ({ ...m, params: { ...(m.params ?? {}) } })));
-    for (const key of Object.keys(macroMap)) delete macroMap[key];
-    Object.assign(macroMap, state.macros ?? {});
-    fxRack = state.fxRack ? structuredClone(state.fxRack) : null;
-    cables = state.cables.map((c) => makeCable(c.from.instance, c.from.port, c.to.instance, c.to.port, c.color ?? null, Boolean(c.normalled)));
-  };
-  return {
-    allModules, macroMap, macroAssignments, notices, paramSets, history, wiring, initial, restore,
-    cableManager,
-    getCables: () => cables,
-    getFxRack: () => fxRack,
-    setConfirmResult: (value) => { confirmResult = value; },
-    getConfirmCalls: () => confirmCalls,
-  };
-};
-
 test('duplicar fx_rack_io se bloquea, avisa y conserva el dueno del rack', () => {
   const rig = createRemoveRig();
   const before = rig.allModules.length;
@@ -202,9 +116,7 @@ test('la paleta bloquea anadir un segundo fx_rack_io y avisa', () => {
 test('removeModules: cancelar el modal no borra nada ni deja entrada de historial', async () => {
   const rig = createRemoveRig();
   rig.setConfirmResult(false);
-
   const result = await rig.wiring.onRemoveModule('fx1');
-
   assert.equal(result, null);
   assert.equal(rig.getConfirmCalls(), 1, 'el modal se abre una vez porque el rack tiene efectos');
   assert.deepEqual(rig.allModules.map((m) => m.instanceId), ['vco1', 'fx1', 'out1']);
@@ -219,9 +131,7 @@ test('removeModules: cancelar el modal no borra nada ni deja entrada de historia
 test('removeModules: confirmar el modal borra modulo, cables, macro y fxRack en una entrada y deshacer lo restaura', async () => {
   const rig = createRemoveRig();
   rig.setConfirmResult(true);
-
   const result = await rig.wiring.onRemoveModule('fx1');
-
   assert.deepEqual(result, rig.initial.cables.map((c) => c.id), 'devuelve los cables desconectados');
   assert.equal(rig.getConfirmCalls(), 1);
   assert.deepEqual(rig.allModules.map((m) => m.instanceId), ['vco1', 'out1'], 'el fx_rack_io sale del rack');
@@ -236,7 +146,6 @@ test('removeModules: confirmar el modal borra modulo, cables, macro y fxRack en 
   const undone = rig.history.undo();
   assert.ok(undone);
   rig.restore(undone.state);
-
   assert.deepEqual(rig.allModules.map((m) => m.instanceId), ['vco1', 'fx1', 'out1']);
   assert.equal(rig.allModules[1].moduleId, 'fx_rack_io');
   assert.deepEqual(rig.getCables(), rig.initial.cables);
