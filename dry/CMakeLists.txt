@@ -18,6 +18,18 @@ endif()
 
 set(MODULAR_ROOT "${CMAKE_CURRENT_LIST_DIR}/..")
 
+if(NOT EXISTS "${MODULAR_ROOT}/Source/Generated/ModuleSpecs.gen.h")
+    find_program(ABD_NODE_EXE node REQUIRED)
+    execute_process(
+        COMMAND "${ABD_NODE_EXE}" "${MODULAR_ROOT}/scripts/generate_registry.mjs"
+        WORKING_DIRECTORY "${MODULAR_ROOT}"
+        RESULT_VARIABLE _abdm_gen_rc
+    )
+    if(NOT _abdm_gen_rc EQUAL 0)
+        message(FATAL_ERROR "Failed to generate Source/Generated/ModuleSpecs.gen.h")
+    endif()
+endif()
+
 # 1. ABDShared (100% JUCE-free PluginWrapper + DspCore)
 set(ABDSHARED_BUILD_AUTOUPDATER OFF CACHE BOOL "" FORCE)
 set(ABDSHARED_BUILD_HARDWAREDRIVERS OFF CACHE BOOL "" FORCE)
